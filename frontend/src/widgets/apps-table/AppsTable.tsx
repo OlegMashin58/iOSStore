@@ -5,5 +5,13 @@ export const AppsTable = () => {
   const { columns } = useColumns()
   const { apps } = useTableData()
 
-  return <Table columns={columns} dataSource={apps} />
+  return (
+    <Table
+      columns={columns}
+      dataSource={apps}
+      pagination={false}
+      bordered
+      tableLayout="auto"
+    />
+  )
 }

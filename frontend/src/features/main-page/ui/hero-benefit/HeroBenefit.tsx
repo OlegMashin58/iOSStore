@@ -1,17 +1,27 @@
 import { Text } from '@shared/ui'
+import type { ReactNode } from 'react'
 
 import styles from './heroBenefit.module.less'
 
 interface IHeroBenefitProps {
-  icon: string
+  icon: ReactNode
   title: string
+  description: string
 }
 
-export const HeroBenefit = ({ icon, title }: IHeroBenefitProps) => {
+export const HeroBenefit = ({
+  icon,
+  title,
+  description,
+}: IHeroBenefitProps) => {
   return (
     <div className={styles.heroBenefits}>
-      <img src={icon} />
-      <Text text={title} variant="normal" />
+      <div className={styles.benefitIcon}>{icon}</div>
+
+      <div className={styles.textContainer}>
+        <Text text={title} variant="title" />
+        <Text text={description} variant="normal" />
+      </div>
     </div>
   )
 }

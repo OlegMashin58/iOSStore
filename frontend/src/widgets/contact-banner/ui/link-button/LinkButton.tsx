@@ -1,33 +1,51 @@
+import type { ReactNode } from 'react'
+import { RightArrowIcon } from '@assets/icons'
 import { Text } from '@shared/ui'
+
 import styles from './linkButton.module.less'
 
 interface ILinkButtonProps {
-  id: string
-  messengerName: string
-  nickName: string
   link: string
-  icon: string
+  icon: ReactNode
+  gradient: string
+  socialName: string
+  description: string
 }
 
 export const LinkButton = ({
-  id,
-  messengerName,
-  nickName,
   link,
   icon,
+  gradient,
+  socialName,
+  description,
 }: ILinkButtonProps) => {
   return (
     <a
       className={styles.linkButtonContainer}
-      id={id}
       href={link}
       target="_blank"
+      rel="noopener noreferrer"
+      style={{ background: gradient }}
     >
-      <img src={icon} className={styles.linkIcon} />
+      <div className={styles.mainInfo}>
+        <div className={styles.iconBox}>{icon}</div>
 
-      <div className={styles.textContainer}>
-        <Text text={messengerName} variant="subtitle" />
-        <Text text={nickName} variant="caption" />
+        <div className={styles.textBox}>
+          <Text
+            className={styles.socialName}
+            text={socialName}
+            variant="subtitle"
+          />
+          <Text
+            className={styles.description}
+            text={description}
+            variant="caption"
+          />
+        </div>
+      </div>
+
+      <div className={styles.arrowBox}>
+        <RightArrowIcon />
       </div>
     </a>
   )

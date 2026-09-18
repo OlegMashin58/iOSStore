@@ -1,60 +1,170 @@
 .contactBannerContainer {
+  position: relative;
+  overflow: hidden;
+
   display: flex;
-  background-color: #f7f7f7;
-  border-radius: 20px;
-  padding: 32px;
-  gap: 64px;
-  width: fit-content;
-  box-shadow: rgba(0, 0, 0, 0.1) 0px 10px 50px;
-  border: 1px solid #e6e6e6;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 960px;
+  box-sizing: border-box;
+
+  padding: 36px;
+
+  border: 1px solid rgba(220, 228, 240, 0.9);
+  border-radius: 24px;
 
   background:
+    radial-gradient(circle at 0% 0%, rgba(80, 150, 255, 0.12), transparent 30%),
     radial-gradient(
-      650px 420px at 82% 45%,
-      rgba(226, 164, 126, 0.28) 0%,
-      rgba(226, 164, 126, 0.12) 38%,
-      transparent 50%
+      circle at 100% 100%,
+      rgba(100, 170, 255, 0.1),
+      transparent 30%
     ),
-    radial-gradient(
-      700px 260px at 55% 100%,
-      rgba(235, 192, 161, 0.7) 0%,
-      rgba(248, 225, 209, 0.3) 45%,
-      transparent 100%
-    ),
-    radial-gradient(
-      900px 100px at 72% 0%,
-      rgba(248, 225, 209, 0.16) 0%,
-      rgba(248, 225, 209, 0.06) 45%,
-      transparent 100%
-    ),
-    linear-gradient(180deg, #f8f6f4 0%, #fffaf7 42%, #fcf6f1 78%, #f8f6f4 100%);
+    #f8fbff;
 
-  & .rightContainer {
+  box-shadow:
+    0 20px 50px rgba(42, 78, 120, 0.08),
+    0 4px 14px rgba(42, 78, 120, 0.04);
+
+  &::before {
+    content: '';
+
+    position: absolute;
+    z-index: 0;
+
+    width: 440px;
+    height: 440px;
+
+    top: -220px;
+    left: -170px;
+
+    border-radius: 50%;
+
+    background: linear-gradient(
+      135deg,
+      rgba(73, 145, 255, 0.16),
+      rgba(132, 99, 255, 0.05)
+    );
+
+    filter: blur(12px);
+
+    pointer-events: none;
+  }
+
+  &::after {
+    content: '';
+
+    position: absolute;
+    z-index: 0;
+
+    width: 380px;
+    height: 380px;
+
+    right: -190px;
+    bottom: -200px;
+
+    border-radius: 50%;
+
+    background: linear-gradient(
+      135deg,
+      rgba(71, 186, 255, 0.08),
+      rgba(80, 145, 255, 0.03)
+    );
+
+    filter: blur(18px);
+
+    pointer-events: none;
+  }
+
+  .textContainer {
+    position: relative;
+    z-index: 2;
+
     display: flex;
     flex-direction: column;
+    align-self: center;
+
     gap: 10px;
 
-    & .phonesContainer {
-      display: flex;
+    width: 100%;
+    max-width: 650px;
+    margin-bottom: 16px;
+
+    text-align: center;
+  }
+
+  :global(.ant-divider) {
+    position: relative;
+    z-index: 2;
+
+    margin: 24px 0;
+
+    border-color: rgba(210, 220, 235, 0.9);
+  }
+
+  :global(.ant-divider-inner-text) {
+    padding: 0 4px;
+
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a7a7ab;
+    white-space: nowrap;
+  }
+
+  .phonesContainer {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+
+    width: 100%;
+
+    gap: 14px;
+  }
+
+  .socialButtonsContainer {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+
+    gap: 12px;
+  }
+
+  @media (max-width: 768px) {
+    padding: 28px;
+
+    border-radius: 20px;
+
+    .phonesContainer {
       flex-direction: column;
-      gap: 10px;
     }
   }
 
-  & .leftContainer {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    align-self: center;
+  @media (max-width: 480px) {
+    padding: 20px;
 
-    & .textContainer {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
+    border-radius: 18px;
+
+    .textContainer {
+      gap: 6px;
     }
 
-    & .socialButtonsContainer {
-      display: flex;
+    :global(.ant-divider) {
+      margin: 18px 0;
+    }
+
+    .phonesContainer {
+      gap: 10px;
+    }
+
+    .socialButtonsContainer {
       gap: 10px;
     }
   }

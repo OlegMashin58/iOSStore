@@ -7,6 +7,7 @@ export const FeatureBanner = () => {
   const renderFeatures = () => {
     return FEATURE_OPTIONS.map((feature) => (
       <FeatureItem
+        key={feature.id}
         title={feature.title}
         icon={feature.icon}
         description={feature.description}

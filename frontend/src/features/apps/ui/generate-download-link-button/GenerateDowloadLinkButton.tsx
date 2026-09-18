@@ -3,7 +3,7 @@ import { Button } from '@shared/ui'
 import { message } from 'antd'
 
 interface Props {
-  appId: number
+  appId: string
 }
 
 export const GenerateDownloadLinkButton = ({ appId }: Props) => {

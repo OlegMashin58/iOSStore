@@ -2,6 +2,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Menu, type MenuProps } from 'antd'
 import { AppsIcon, ProfileIcon, WalletIcon } from '@assets/icons'
 import { useAuth } from '@app/providers'
+import { Footer, Header } from '@widgets/index'
 
 import styles from './accountLayout.module.less'
 
@@ -41,20 +42,24 @@ export const AccountLayout = () => {
 
   return (
     <div className={styles.accountLayout}>
-      <aside className={styles.aside}>
-        <Menu
-          style={{ width: 256 }}
-          classNames={{ root: styles.menuRoot, item: styles.menuItem }}
-          selectedKeys={[currentKey]}
-          mode="inline"
-          items={items}
-          onClick={handleMenuClick}
-        />
-      </aside>
+      <Header />
+      <div className={styles.content}>
+        <aside className={styles.menuPanel}>
+          <Menu
+            // style={{ width: 256 }}
+            classNames={{ root: styles.menuRoot, item: styles.menuItem }}
+            selectedKeys={[currentKey]}
+            mode="inline"
+            items={items}
+            onClick={handleMenuClick}
+          />
+        </aside>
 
-      <main className={styles.content}>
-        <Outlet />
-      </main>
+        <main className={styles.contentPanel}>
+          <Outlet />
+        </main>
+      </div>
+      <Footer />
     </div>
   )
 }

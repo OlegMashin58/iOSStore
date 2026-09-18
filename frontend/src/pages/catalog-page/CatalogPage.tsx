@@ -1,10 +1,12 @@
-import { CATALOG_APPS } from '@features/catalog/consts'
+import { useApps } from '@entities/apps/hooks'
 import { CatalogCard } from '@features/catalog/ui/catalog-card/CatalogCard'
-import { FeatureBanner, HeroBlock } from '@shared/ui'
+import { toCatalogApp } from '@features/catalog/utils'
+import { FeatureBanner, HeroBlock, Text } from '@shared/ui'
 
 import styles from './catalogPage.module.less'
 import { useMemo, useState } from 'react'
 import { FloatBar } from '@features/catalog/ui/float-bar/FloatBar'
+import { Empty, Spin } from 'antd'
 
 const TEXT_CONSTANTS = {
   TITLE: 'Каталог приложений',
@@ -13,6 +15,8 @@ const TEXT_CONSTANTS = {
 }
 
 export const CatalogPage = () => {
+  const { data: apps = [], isLoading, isError } = useApps()
+
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
 
   const toggleCard = (id: string) => {
@@ -27,9 +31,11 @@ export const CatalogPage = () => {
     })
   }
 
+  const catalogApps = useMemo(() => apps.map(toCatalogApp), [apps])
+
   const selectedApps = useMemo(
-    () => CATALOG_APPS.filter((app) => selectedIds.has(app.id)),
-    [selectedIds],
+    () => catalogApps.filter((app) => selectedIds.has(app.id)),
+    [catalogApps, selectedIds],
   )
 
   const handleOrder = async () => {
@@ -64,11 +70,10 @@ export const CatalogPage = () => {
 
   const hasSelected = selectedApps.length > 0
 
-  console.log('selectedApps', selectedApps)
-
   const catalogList = () => {
-    return CATALOG_APPS.map((app) => (
+    return catalogApps.map((app) => (
       <CatalogCard
+        key={app.id}
         icon={app.icon}
         name={app.name}
         id={app.id}
@@ -79,6 +84,27 @@ export const CatalogPage = () => {
     ))
   }
 
+  const renderContent = () => {
+    if (isLoading) {
+      return <Spin />
+    }
+
+    if (isError) {
+      return (
+        <Text
+          variant="normal"
+          text="Не удалось загрузить каталог приложений"
+        />
+      )
+    }
+
+    if (catalogApps.length === 0) {
+      return <Empty description="Каталог пока пуст" />
+    }
+
+    return catalogList()
+  }
+
   return (
     <>
       <HeroBlock
@@ -87,7 +113,7 @@ export const CatalogPage = () => {
       />
       <div className={styles.catalogPage}>
         <div className={styles.catalogListContainer}>
-          {catalogList()}
+          {renderContent()}
 
           {hasSelected && (
             <FloatBar

@@ -1,3 +1,5 @@
+@bp-mobile: 768px;
+
 .headerContainer {
   padding: 16px 50px;
   display: flex;
@@ -30,8 +32,24 @@
     gap: 10px;
   }
 
+  & .menuBurger {
+    display: none;
+  }
+
   & .buttonsContainer {
     display: flex;
     gap: 8px;
+  }
+}
+
+@media (max-width: @bp-mobile) {
+  .headerContainer {
+    & .menu {
+      display: none;
+    }
+
+    & .menuBurger {
+      display: block;
+    }
   }
 }

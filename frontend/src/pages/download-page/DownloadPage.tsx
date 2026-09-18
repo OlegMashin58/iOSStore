@@ -1,9 +1,10 @@
 import { Image, Spin } from 'antd'
 import { useParams } from 'react-router-dom'
-
-import { DownloadIcon } from '@assets/icons'
+import { DownloadIcon, TimerIcon } from '@assets/icons'
 import { useDownloadInfo } from '@entities/downloads/hooks/use-download-info'
 import { Button, Text } from '@shared/ui'
+import { formatDuration, getAppIconUrl, getCategory } from '@shared/utils'
+import { useCountdown } from '@shared/hooks/use-countdown'
 
 import styles from './downloaPage.module.less'
 
@@ -11,6 +12,8 @@ export const DownloadPage = () => {
   const { token = '' } = useParams()
 
   const { data, isLoading, isError } = useDownloadInfo(token)
+
+  const { timeLeftMs, isExpired } = useCountdown(data?.expiresAt)
 
   if (isLoading) {
     return (
@@ -20,7 +23,7 @@ export const DownloadPage = () => {
     )
   }
 
-  if (isError || !data) {
+  if (isError || !data || isExpired) {
     return (
       <div className={styles.downloadPage}>
         <Text variant="title" text="Ссылка недействительна или истекла" />
@@ -41,12 +44,14 @@ export const DownloadPage = () => {
     window.location.href = installUrl
   }
 
+  const timer = `Ссылка будет действительна еще ${formatDuration(timeLeftMs)}`
+
   return (
     <div className={styles.downloadPage}>
       <div className={styles.block}>
         <div className={styles.appInfo}>
           <Image
-            src={`${import.meta.env.VITE_API_URL.replace('/api', '')}${data.app.icon}`}
+            src={getAppIconUrl(data.app.icon)}
             preview={false}
             width={96}
             height={96}
@@ -54,7 +59,7 @@ export const DownloadPage = () => {
 
           <Text variant="title" text={data.app.name} />
 
-          <Text variant="subtitle" text={data.app.category} />
+          <Text variant="subtitle" text={getCategory(data.app.category)} />
         </div>
         <Button
           view="primary"
@@ -63,7 +68,16 @@ export const DownloadPage = () => {
         >
           Установить
         </Button>
+
+        <div className={styles.timerContainer}>
+          <TimerIcon />
+          <Text text={timer} variant="small" />
+        </div>
       </div>
+
+      {/* <div>
+        <Button view="primary">На главную</Button>
+      </div> */}
     </div>
   )
 }

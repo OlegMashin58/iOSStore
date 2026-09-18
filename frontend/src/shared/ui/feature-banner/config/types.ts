@@ -1,5 +1,8 @@
+import type { ReactNode } from 'react'
+
 export interface IFeatureOptions {
-  icon: string
+  id: string
+  icon: ReactNode
   title: string
   description: string
 }

@@ -1,4 +1,4 @@
-export const TimerIcom = () => {
+export const TimerIcon = () => {
   return (
     <svg
       width="24"

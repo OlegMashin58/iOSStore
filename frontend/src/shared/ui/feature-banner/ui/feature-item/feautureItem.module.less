@@ -1,11 +1,17 @@
+@bp-laptop: 960px;
+
 .feautreItemContainer {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  box-sizing: border-box;
   max-width: 320px;
-  padding-right: 20px;
-  padding-left: 20px;
+  padding: 0 20px;
   border-right: 1px solid #e0e0e0;
+
+  &:first-child {
+    padding-left: 0;
+  }
 
   &:last-child {
     border-right: none;
@@ -13,15 +19,15 @@
   }
 
   & .iconContainer {
-    background-color: #fff;
+    flex-shrink: 0;
+    background-color: #a97858;
     border: 1px solid #e6e6e6;
     width: 45px;
     height: 45px;
     display: flex;
     align-items: center;
-    text-align: center;
     justify-content: center;
-    border-radius: 8px;
+    border-radius: 50%;
     box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
   }
 
@@ -39,5 +45,34 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-width: 0;
+  }
+}
+
+@media (max-width: @bp-laptop) {
+  .feautreItemContainer {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+    width: 100%;
+    max-width: none;
+    padding: 16px 0;
+    border-right: none;
+    border-bottom: 1px solid rgba(169, 120, 88, 0.14);
+
+    &:first-child {
+      padding-top: 0;
+      padding-left: 0;
+    }
+
+    &:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+      padding-right: 0;
+    }
+
+    & .textContainer {
+      flex: 1;
+    }
   }
 }

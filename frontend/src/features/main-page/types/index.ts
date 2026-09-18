@@ -1,4 +1,7 @@
+import type { ReactNode } from 'react'
+
 export interface IBenefits {
-  icon: string
+  icon: ReactNode
   title: string
+  description: string
 }

@@ -6,13 +6,14 @@ import {
   ProfilePage,
   AdminAppsPage,
   DownloadPage,
+  Page404,
 } from '../pages'
 
 import './styles/reset.less'
 import './styles/global.less'
-import { AccountLayout } from '@widgets/index'
+
 import { RequireAuth } from './providers/auth/RequireAuth'
-import { MainLayout } from './layouts'
+import { AccountLayout, MainLayout } from './layouts'
 
 export const App = () => {
   return (
@@ -31,6 +32,8 @@ export const App = () => {
       </Route>
 
       <Route path="/download/:token" element={<DownloadPage />} />
+
+      <Route path="*" element={<Page404 />} />
     </Routes>
   )
 }

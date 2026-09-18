@@ -2,7 +2,7 @@ export type AppCategory =
   'social' | 'finances' | 'utilities' | 'purchases' | 'media'
 
 export interface IApp {
-  id: number
+  id: string
   name: string
   icon: string
   category: AppCategory

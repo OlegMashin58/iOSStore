@@ -1,4 +1,4 @@
-export const DeleteIcom = () => {
+export const DeleteIcon = () => {
   return (
     <svg
       width="24"

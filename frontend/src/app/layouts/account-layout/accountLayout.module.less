@@ -1,24 +1,40 @@
 .accountLayout {
-  padding: 50px;
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+
   display: flex;
   gap: 30px;
-  height: 100vh;
+
+  padding: 50px;
+  box-sizing: border-box;
+
   background-color: #f8f7f5;
 
-  & .aside {
+  .menuPanel {
+    flex: 0 0 15%;
+
     padding: 10px;
-    height: 100%;
+    box-sizing: border-box;
+
     border-radius: 16px;
+
     box-shadow:
       0 2px 4px rgba(37, 33, 30, 0.02),
       0 8px 20px rgba(37, 33, 30, 0.04),
       0 20px 40px rgba(37, 33, 30, 0.06);
 
-    & .menuRoot {
+    .menuRoot {
       border: none;
       background-color: #f8f7f5;
 
-      & .menuItem {
+      .menuItem {
         display: flex;
         align-items: center;
         gap: 10px;
@@ -26,11 +42,17 @@
     }
   }
 
-  & .content {
-    width: 100%;
+  .contentPanel {
+    flex: 1;
+    min-width: 0;
+
     padding: 20px;
-    height: 100%;
+    box-sizing: border-box;
+
     border-radius: 16px;
+
+    background-color: #fff;
+
     box-shadow:
       0 2px 4px rgba(37, 33, 30, 0.02),
       0 8px 20px rgba(37, 33, 30, 0.04),

@@ -1,9 +1,10 @@
 import { Text } from '@shared/ui'
+import type { ReactNode } from 'react'
 
 import styles from './feautureItem.module.less'
 
 interface IFeatureItemProps {
-  icon: string
+  icon: ReactNode
   title: string
   description: string
 }
@@ -15,9 +16,7 @@ export const FeatureItem = ({
 }: IFeatureItemProps) => {
   return (
     <div className={styles.feautreItemContainer}>
-      <div className={styles.iconContainer}>
-        <img src={icon} className={styles.img} />
-      </div>
+      <div className={styles.iconContainer}>{icon}</div>
 
       <div className={styles.textContainer}>
         <Text text={title} variant="subtitle" />

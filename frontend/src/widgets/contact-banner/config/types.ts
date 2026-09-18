@@ -1,9 +1,13 @@
+import type { ReactNode } from 'react'
+
 export interface IContacts {
-  id: string
-  messengerName: string
-  nickName: string
-  icon: string
+  key: string
+  icon: ReactNode
   link: string
+  color: string
+  gradient: string
+  socialName: string
+  description: string
 }
 
 export interface IPhones {

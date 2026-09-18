@@ -69,7 +69,7 @@ export const FloatBar = ({
         onClick={onClick}
         view="primary"
         title={'Перейти к заказу'}
-        icon={RightArrowIcon}
+        icon={<RightArrowIcon />}
       />
     </div>
   )

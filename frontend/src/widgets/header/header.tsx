@@ -5,14 +5,20 @@ import { MENU_OPTIONS, TEXTS } from './config/consts'
 import { AuthActions } from '@features/auth/ui'
 import { useState } from 'react'
 import { AuthModal } from '@widgets/auth-modal/AuthModal'
+import { MenuIcon } from '@assets/icons/menu-icon'
 
 import styles from './header.module.less'
+import { MenuDrawer } from './ui'
 
 export const Header = () => {
   const [openAuthModal, setIsOpenAuthModal] = useState(false)
+  const [openMenuDrawer, setIsOpenMenuDrawer] = useState(false)
 
   const handleOpenAuthModal = () => setIsOpenAuthModal(true)
   const handleCancelAuthModal = () => setIsOpenAuthModal(false)
+
+  const handleOpenMenuDrawer = () => setIsOpenMenuDrawer(true)
+  const handleCloseMenuDrawer = () => setIsOpenMenuDrawer(false)
 
   const getMenuItems = () => {
     return MENU_OPTIONS.map((item) => (
@@ -32,6 +38,16 @@ export const Header = () => {
       </Link>
 
       <div className={styles.menu}>{getMenuItems()}</div>
+
+      <span onClick={handleOpenMenuDrawer} className={styles.menuBurger}>
+        <MenuIcon />
+      </span>
+
+      <MenuDrawer
+        open={openMenuDrawer}
+        onClose={handleCloseMenuDrawer}
+        child={getMenuItems()}
+      />
 
       <AuthActions onClick={handleOpenAuthModal} />
 
