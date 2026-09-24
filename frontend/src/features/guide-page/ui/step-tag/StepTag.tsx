@@ -9,7 +9,7 @@ interface IStepTagProps {
 export const StepTag = ({ step }: IStepTagProps) => {
   return (
     <div className={styles.tagContainer}>
-      <Text text={`Шаг ${step}`} variant="small" />
+      <Text text={step} variant="subtitle" className={styles.stepCount} />
     </div>
   )
 }

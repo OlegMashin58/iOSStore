@@ -2,10 +2,11 @@ import { api } from '@shared/api/client'
 import type { ICreateDownloadLinkResponse } from '../types/downloads.types'
 
 export const createDownloadLink = async (
-  appId: string,
+  appIds: string[],
 ): Promise<ICreateDownloadLinkResponse> => {
   const { data } = await api.post<ICreateDownloadLinkResponse>(
-    `/apps/${appId}/download-link`,
+    '/download-links',
+    { appIds },
   )
 
   return data

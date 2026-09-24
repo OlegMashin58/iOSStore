@@ -1,25 +1,31 @@
-import { DeleteIcon } from '@assets/icons'
+import { DeleteIcon, EditIcon } from '@assets/icons'
 import type { IApp } from '@entities/apps/types/apps.types'
-import { GenerateDownloadLinkButton } from '@features/apps/ui/generate-download-link-button/GenerateDowloadLinkButton'
-import { getCategory } from '@shared/utils'
-import { Image, type TableColumnsType } from 'antd'
+import { getAppIconUrl, getCategory } from '@shared/utils'
+import { type TableColumnsType } from 'antd'
 
-export const useColumns = () => {
+import styles from '../appsTable.module.less'
+
+interface IUseColumnsParams {
+  onEdit: (app: IApp) => void
+  onDelete: (app: IApp) => void
+}
+
+export const useColumns = ({ onEdit, onDelete }: IUseColumnsParams) => {
   const columns: TableColumnsType<IApp> = [
     {
-      title: 'Изображение',
+      title: 'Лого',
       dataIndex: 'icon',
       key: 'icon',
       render: (_, app) => (
-        <Image
-          src={app.icon}
-          preview={false}
+        <img
+          src={getAppIconUrl(app.icon)}
+          alt={app.name}
           width={32}
           height={32}
-          style={{ objectFit: 'contain' }}
+          className={styles.appIcon}
         />
       ),
-      width: 20,
+      width: 64,
     },
     {
       title: 'Название',
@@ -40,24 +46,54 @@ export const useColumns = () => {
       render: (_, app) => (app.price ? `${app.price} р.` : '-'),
     },
     {
-      title: 'Статус',
-      dataIndex: 'status',
-      key: 'status',
+      title: 'bundleId',
+      dataIndex: 'bundleIdentifier',
+      key: 'bundleId',
+      // render: (_, app) => (app.price ? `${app.price} р.` : '-'),
     },
-
     {
-      title: 'Ссылка',
-      dataIndex: '',
-      key: 'linkButton',
-      render: (_, app) => <GenerateDownloadLinkButton appId={app.id} />,
-      width: 200,
+      title: 'bundleVersion',
+      dataIndex: 'bundleVersion',
+      key: 'bundleVersion',
+      // render: (_, app) => (app.price ? `${app.price} р.` : '-'),
+    },
+    {
+      title: 's3key',
+      dataIndex: 's3Key',
+      key: 's3key',
+      // render: (_, app) => (app.price ? `${app.price} р.` : '-'),
     },
     {
       title: '',
-      dataIndex: '',
-      key: 'x',
-      render: () => <DeleteIcon />,
-      width: 40,
+      key: 'edit',
+      width: 20,
+      render: (_, app) => (
+        // <div className={styles.actions}>
+        <button
+          type="button"
+          className={styles.actionButton}
+          onClick={() => onEdit(app)}
+          aria-label="Редактировать"
+        >
+          <EditIcon />
+        </button>
+        // </div>
+      ),
+    },
+    {
+      title: '',
+      key: 'delete',
+      width: 20,
+      render: (_, app) => (
+        <button
+          type="button"
+          className={styles.actionButton}
+          onClick={() => onDelete(app)}
+          aria-label="Удалить"
+        >
+          <DeleteIcon />
+        </button>
+      ),
     },
   ]
 

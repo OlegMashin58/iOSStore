@@ -1,10 +1,21 @@
 import { steps } from '@features/guide-page/consts'
 import { FeatureBanner, HeroBlock } from '@shared/ui'
-import { Accordion } from '@shared/ui/accordion/Accordion'
+import { StepItem } from '@features/guide-page/ui/stage-item/StepItem'
 
 import styles from './guidePage.module.less'
 
 export const GuidePage = () => {
+  const renderSteps = () => {
+    return steps.map((step) => (
+      <StepItem
+        step={step.id}
+        title={step.title}
+        description={step.description}
+        image={step.image}
+      />
+    ))
+  }
+
   return (
     <>
       <HeroBlock
@@ -18,7 +29,7 @@ export const GuidePage = () => {
         }
       />
       <div className={styles.guidePageContainer}>
-        <Accordion steps={steps} />
+        <div className={styles.stepsContainer}>{renderSteps()}</div>
         <FeatureBanner />
       </div>
     </>

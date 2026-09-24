@@ -2,24 +2,37 @@ import {
   Body,
   Controller,
   Delete,
-  FileTypeValidator,
-  Get,
   MaxFileSizeValidator,
   Param,
   ParseFilePipe,
   Post,
+  Put,
   UploadedFile,
   UseGuards,
   UseInterceptors,
+  Get,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 
 import { AppsService } from './apps.service.js';
 import { CreateAppDto } from './dto/create-app.dto.js';
+import { UpdateAppDto } from './dto/update-app.dto.js';
+import { IconFileValidator } from './validators/icon-file.validator.js';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { AdminGuard } from '../auth/guards/admin.guard.js';
+
+const iconParsePipe = (fileIsRequired: boolean) =>
+  new ParseFilePipe({
+    fileIsRequired,
+    validators: [
+      new MaxFileSizeValidator({
+        maxSize: 2 * 1024 * 1024,
+      }),
+      new IconFileValidator({}),
+    ],
+  });
 
 @Controller('apps')
 export class AppsController {
@@ -39,21 +52,26 @@ export class AppsController {
   )
   async create(
     @Body() dto: CreateAppDto,
-    @UploadedFile(
-      new ParseFilePipe({
-        validators: [
-          new MaxFileSizeValidator({
-            maxSize: 2 * 1024 * 1024,
-          }),
-          new FileTypeValidator({
-            fileType: /^image\/(jpeg|png|webp)$/,
-          }),
-        ],
-      }),
-    )
+    @UploadedFile(iconParsePipe(true))
     icon: Express.Multer.File,
   ) {
     return this.appsService.create(dto, icon);
+  }
+
+  @Put(':id')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @UseInterceptors(
+    FileInterceptor('icon', {
+      storage: memoryStorage(),
+    }),
+  )
+  async update(
+    @Param('id') id: string,
+    @Body() dto: UpdateAppDto,
+    @UploadedFile(iconParsePipe(false))
+    icon?: Express.Multer.File,
+  ) {
+    return this.appsService.update(id, dto, icon);
   }
 
   @Delete(':id')

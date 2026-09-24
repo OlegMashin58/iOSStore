@@ -1,0 +1,81 @@
+@bp-tablet: 1100px;
+@bp-mobile: 768px;
+
+.howWorkBlock {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 50px;
+
+  & .header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  & .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(169, 120, 88, 0.16);
+    background: rgba(255, 255, 255, 0.7);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: #b4aea8;
+  }
+
+  & .title {
+    display: block;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  & .description {
+    display: block;
+    max-width: 560px;
+  }
+
+  & .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  & .stepItem {
+    position: relative;
+    min-width: 0;
+  }
+}
+
+@media (max-width: @bp-tablet) {
+  .howWorkBlock {
+    & .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    & .arrow {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: @bp-mobile) {
+  .howWorkBlock {
+    padding: 0 20px;
+
+    & .title {
+      font-size: 32px;
+    }
+
+    & .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+}

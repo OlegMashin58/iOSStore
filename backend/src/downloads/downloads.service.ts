@@ -1,7 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomBytes } from 'crypto';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { StorageService } from '../storage/storage.service.js';
 import { App } from '../apps/entities/app.entity.js';
@@ -20,40 +24,36 @@ export class DownloadsService {
   ) {}
 
   /**
-   * Создание публичной ссылки.
+   * Создание публичной ссылки на одно или несколько приложений.
    * Ссылка действует 24 часа.
    */
-  async createLink(appId: string) {
-    const app = await this.appRepository.findOne({
+  async createLink(appIds: string[]) {
+    const uniqueIds = [...new Set(appIds)];
+
+    const apps = await this.appRepository.find({
       where: {
-        id: appId,
+        id: In(uniqueIds),
       },
     });
 
-    if (!app) {
-      throw new NotFoundException('Приложение не найдено');
+    if (apps.length !== uniqueIds.length) {
+      throw new NotFoundException('Одно или несколько приложений не найдены');
     }
 
-    if (!app.s3Key) {
-      throw new NotFoundException('Для приложения не указан файл в S3');
+    for (const app of apps) {
+      this.assertAppReady(app);
     }
 
-    if (!app.bundleIdentifier) {
-      throw new NotFoundException('Для приложения не указан Bundle Identifier');
-    }
-
-    if (!app.bundleVersion) {
-      throw new NotFoundException('Для приложения не указана версия');
-    }
+    const appsById = new Map(apps.map((app) => [app.id, app]));
+    const orderedApps = uniqueIds.map((id) => appsById.get(id)!);
 
     const token = randomBytes(32).toString('hex');
-
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     const downloadLink = this.downloadLinkRepository.create({
       token,
-      appId: app.id,
       expiresAt,
+      apps: orderedApps,
     });
 
     await this.downloadLinkRepository.save(downloadLink);
@@ -69,24 +69,15 @@ export class DownloadsService {
    * Получение информации для страницы скачивания.
    */
   async getLink(token: string) {
-    const link = await this.downloadLinkRepository.findOne({
-      where: {
-        token,
-      },
-      relations: {
-        app: true,
-      },
-    });
-
-    this.validateLink(link);
+    const link = await this.findLink(token);
 
     return {
-      app: {
-        id: link.app.id,
-        name: link.app.name,
-        category: link.app.category,
-        icon: link.app.icon,
-      },
+      apps: link.apps.map((app) => ({
+        id: app.id,
+        name: app.name,
+        category: app.category,
+        icon: app.icon,
+      })),
       expiresAt: link.expiresAt,
     };
   }
@@ -94,72 +85,62 @@ export class DownloadsService {
   /**
    * Получение временного S3 URL.
    */
-  async getFileUrl(token: string) {
-    const link = await this.downloadLinkRepository.findOne({
-      where: {
-        token,
-      },
-      relations: {
-        app: true,
-      },
-    });
-
-    this.validateLink(link);
-
-    if (!link.app.s3Key) {
-      throw new NotFoundException('Файл приложения не найден');
-    }
-
-    return this.storageService.getDownloadUrl(link.app.s3Key, 60 * 5);
-  }
-
-  /**
-   * Генерация manifest.plist для iOS.
-   */
-  async getManifest(token: string) {
-    const link = await this.downloadLinkRepository.findOne({
-      where: {
-        token,
-      },
-      relations: {
-        app: true,
-      },
-    });
-
-    this.validateLink(link);
-
-    const app = link.app;
+  async getFileUrl(token: string, appId?: string) {
+    const link = await this.findLink(token);
+    const app = this.getAppFromLink(link, appId);
 
     if (!app.s3Key) {
       throw new NotFoundException('Файл приложения не найден');
     }
 
-    if (!app.bundleIdentifier) {
-      throw new NotFoundException('Bundle Identifier не указан');
-    }
+    return this.storageService.getDownloadUrl(app.s3Key, 60 * 5);
+  }
 
-    if (!app.bundleVersion) {
-      throw new NotFoundException('Bundle Version не указан');
-    }
+  /**
+   * Генерация manifest.plist для iOS.
+   */
+  async getManifest(token: string, appId?: string) {
+    const link = await this.findLink(token);
+    const app = this.getAppFromLink(link, appId);
+
+    this.assertAppReady(app);
 
     /**
      * В manifest мы кладём временную signed URL.
      * Сам IPA остаётся приватным в S3.
      */
-    const ipaUrl = await this.storageService.getDownloadUrl(app.s3Key, 60 * 60);
+    const ipaUrl = await this.storageService.getDownloadUrl(
+      app.s3Key!,
+      60 * 60,
+    );
 
     return this.buildManifest({
       name: app.name,
-      bundleIdentifier: app.bundleIdentifier,
-      bundleVersion: app.bundleVersion,
+      bundleIdentifier: app.bundleIdentifier!,
+      bundleVersion: app.bundleVersion!,
       ipaUrl,
     });
+  }
+
+  private async findLink(token: string) {
+    const link = await this.downloadLinkRepository.findOne({
+      where: {
+        token,
+      },
+      relations: {
+        apps: true,
+      },
+    });
+
+    this.validateLink(link);
+
+    return link;
   }
 
   private validateLink(
     link: DownloadLink | null,
   ): asserts link is DownloadLink & {
-    app: App;
+    apps: App[];
   } {
     if (!link) {
       throw new NotFoundException('Ссылка не найдена');
@@ -169,8 +150,46 @@ export class DownloadsService {
       throw new NotFoundException('Срок действия ссылки истёк');
     }
 
-    if (!link.app) {
-      throw new NotFoundException('Приложение не найдено');
+    if (!link.apps?.length) {
+      throw new NotFoundException('Приложения не найдены');
+    }
+  }
+
+  private getAppFromLink(link: DownloadLink & { apps: App[] }, appId?: string) {
+    if (appId) {
+      const app = link.apps.find((item) => item.id === appId);
+
+      if (!app) {
+        throw new NotFoundException('Приложение не найдено в этой ссылке');
+      }
+
+      return app;
+    }
+
+    if (link.apps.length === 1) {
+      return link.apps[0];
+    }
+
+    throw new BadRequestException('Укажите приложение для установки');
+  }
+
+  private assertAppReady(app: App) {
+    if (!app.s3Key) {
+      throw new NotFoundException(
+        `Для приложения «${app.name}» не указан файл в S3`,
+      );
+    }
+
+    if (!app.bundleIdentifier) {
+      throw new NotFoundException(
+        `Для приложения «${app.name}» не указан Bundle Identifier`,
+      );
+    }
+
+    if (!app.bundleVersion) {
+      throw new NotFoundException(
+        `Для приложения «${app.name}» не указана версия`,
+      );
     }
   }
 

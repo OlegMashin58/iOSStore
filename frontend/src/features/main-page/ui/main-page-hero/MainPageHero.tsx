@@ -1,6 +1,4 @@
 import { Button, Text } from '@shared/ui'
-import { HeroBenefit } from '../hero-benefit/HeroBenefit'
-import { BENEFITS_OPTIONS } from '@features/main-page/constants'
 import { useNavigate } from 'react-router-dom'
 import { PlayIcon, RightArrowIcon } from '@assets/icons'
 import { heroBlockIphone } from '@assets/images'
@@ -11,9 +9,9 @@ const TEXTS = {
   EYEBROW: 'Приложения для вашего iPhone',
   TITLE: (
     <>
-      Любимые приложения
+      Дистанционная
       <br />
-      без ограничений
+      Установка приложений
     </>
   ),
   DESCRIPTION:
@@ -25,17 +23,6 @@ const TEXTS = {
 
 export const MainPageHero = () => {
   const navigate = useNavigate()
-
-  const renderBenefits = () => {
-    return BENEFITS_OPTIONS.map((benefit, index) => (
-      <HeroBenefit
-        key={`${benefit.title}-${index}`}
-        icon={benefit.icon}
-        title={benefit.title}
-        description={benefit.description}
-      />
-    ))
-  }
 
   return (
     <div className={styles.mainPageHero}>
@@ -85,8 +72,6 @@ export const MainPageHero = () => {
           />
         </div>
       </div>
-
-      <div className={styles.benefitsContainer}>{renderBenefits()}</div>
     </div>
   )
 }

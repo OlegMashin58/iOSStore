@@ -18,18 +18,13 @@ export const StepItem = ({
 }: IStepItemProps) => {
   return (
     <div className={styles.stepItemContainer}>
-      {/* <div className={styles.stepLine}>{stepPosition}</div> */}
-
-      {/* <div > */}
-      {image && <img src={image} className={styles.imageContainer} />}
-      {/* </div> */}
-
       <div className={styles.textContainer}>
         <StepTag step={step} />
         <Text text={title} variant="title" />
 
         <Text text={description} variant="normal" />
       </div>
+      {image && <img src={image} className={styles.imageContainer} />}
     </div>
   )
 }

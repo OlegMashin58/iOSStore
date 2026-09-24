@@ -2,8 +2,8 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinColumn,
-  ManyToOne,
+  JoinTable,
+  ManyToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
@@ -19,18 +19,21 @@ export class DownloadLink {
   })
   token: string;
 
-  @ManyToOne(() => App, {
+  @ManyToMany(() => App, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({
-    name: 'app_id',
+  @JoinTable({
+    name: 'download_link_apps',
+    joinColumn: {
+      name: 'download_link_id',
+      referencedColumnName: 'id',
+    },
+    inverseJoinColumn: {
+      name: 'app_id',
+      referencedColumnName: 'id',
+    },
   })
-  app: App;
-
-  @Column({
-    name: 'app_id',
-  })
-  appId: string;
+  apps: App[];
 
   @Column()
   expiresAt: Date;

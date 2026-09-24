@@ -1,5 +1,6 @@
+@bp-mobile: 768px;
+
 .heroBlockContainer {
-  // background-color: #f7f7f7;
   display: flex;
   justify-content: space-between;
   padding: 20px 50px;
@@ -55,5 +56,17 @@
   & .heroBlockImage {
     width: 400px;
     user-select: none;
+  }
+}
+
+@media (max-width: @bp-mobile) {
+  .heroBlockContainer {
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+
+    & .heroBlockImage {
+      display: none;
+    }
   }
 }

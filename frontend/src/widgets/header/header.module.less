@@ -8,7 +8,7 @@
   position: sticky;
   top: 0;
   background-color: #f8f6f4;
-  z-index: 1;
+  z-index: 5;
 
   & .nameContainer {
     display: flex;
@@ -32,6 +32,12 @@
     gap: 10px;
   }
 
+  & .actionContainer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
   & .menuBurger {
     display: none;
   }
@@ -44,6 +50,8 @@
 
 @media (max-width: @bp-mobile) {
   .headerContainer {
+    padding: 16px;
+
     & .menu {
       display: none;
     }

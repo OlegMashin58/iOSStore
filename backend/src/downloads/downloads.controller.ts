@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Get,
   Header,
@@ -10,15 +11,22 @@ import {
 
 import { DownloadsService } from './downloads.service.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { CreateDownloadLinkDto } from './dto/create-download-link.dto.js';
 
 @Controller()
 export class DownloadsController {
   constructor(private readonly downloadsService: DownloadsService) {}
 
+  @Post('download-links')
+  @UseGuards(JwtAuthGuard)
+  async createLinks(@Body() dto: CreateDownloadLinkDto) {
+    return this.downloadsService.createLink(dto.appIds);
+  }
+
   @Post('apps/:id/download-link')
   @UseGuards(JwtAuthGuard)
   async createLink(@Param('id') id: string) {
-    return this.downloadsService.createLink(id);
+    return this.downloadsService.createLink([id]);
   }
 
   @Get('downloads/:token')
@@ -26,10 +34,33 @@ export class DownloadsController {
     return this.downloadsService.getLink(token);
   }
 
+  @Get('downloads/:token/apps/:appId/manifest.plist')
+  @Header('Content-Type', 'application/xml; charset=utf-8')
+  async getAppManifest(
+    @Param('token') token: string,
+    @Param('appId') appId: string,
+  ) {
+    return this.downloadsService.getManifest(token, appId);
+  }
+
   @Get('downloads/:token/manifest.plist')
   @Header('Content-Type', 'application/xml; charset=utf-8')
   async getManifest(@Param('token') token: string) {
     return this.downloadsService.getManifest(token);
+  }
+
+  @Get('downloads/:token/apps/:appId/file')
+  @Redirect()
+  async downloadApp(
+    @Param('token') token: string,
+    @Param('appId') appId: string,
+  ) {
+    const url = await this.downloadsService.getFileUrl(token, appId);
+
+    return {
+      url,
+      statusCode: 302,
+    };
   }
 
   @Get('downloads/:token/file')

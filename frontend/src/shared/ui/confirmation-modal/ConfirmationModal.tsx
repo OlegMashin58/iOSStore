@@ -8,6 +8,8 @@ interface IConfirmationModalProps {
   title: string
   onCancel: () => void
   onConfirm: () => void
+  confirmText?: string
+  confirmLoading?: boolean
 }
 
 export const ConfirmationModal = ({
@@ -15,6 +17,8 @@ export const ConfirmationModal = ({
   title,
   onCancel,
   onConfirm,
+  confirmText = 'Выйти',
+  confirmLoading = false,
 }: IConfirmationModalProps) => {
   const renderFooter = () => {
     return (
@@ -22,8 +26,8 @@ export const ConfirmationModal = ({
         <Button view="white" onClick={onCancel}>
           Отмена
         </Button>
-        <Button view="primary" onClick={onConfirm}>
-          Выйти
+        <Button view="primary" onClick={onConfirm} loading={confirmLoading}>
+          {confirmText}
         </Button>
       </div>
     )

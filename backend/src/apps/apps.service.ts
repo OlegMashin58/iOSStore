@@ -4,12 +4,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { Repository } from 'typeorm';
 
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 import { App } from './entities/app.entity.js';
 import { CreateAppDto } from './dto/create-app.dto.js';
+import { UpdateAppDto } from './dto/update-app.dto.js';
 
 @Injectable()
 export class AppsService {
@@ -31,9 +32,32 @@ export class AppsService {
 
     const app = this.appsRepository.create({
       ...dto,
-
       icon: iconPath,
     });
+
+    return this.appsRepository.save(app);
+  }
+
+  async update(
+    id: string,
+    dto: UpdateAppDto,
+    icon?: Express.Multer.File,
+  ): Promise<App> {
+    const app = await this.appsRepository.findOne({
+      where: { id },
+    });
+
+    if (!app) {
+      throw new NotFoundException('Приложение не найдено');
+    }
+
+    if (icon) {
+      const iconPath = await this.saveIcon(icon);
+      await this.removeIconFile(app.icon);
+      app.icon = iconPath;
+    }
+
+    Object.assign(app, dto);
 
     return this.appsRepository.save(app);
   }
@@ -47,14 +71,13 @@ export class AppsService {
       throw new NotFoundException('Приложение не найдено');
     }
 
+    await this.removeIconFile(app.icon);
     await this.appsRepository.remove(app);
   }
 
   private async saveIcon(file: Express.Multer.File): Promise<string> {
-    const extension = extname(file.originalname).toLowerCase();
-
+    const extension = this.getIconExtension(file);
     const fileName = `${randomUUID()}${extension}`;
-
     const uploadDir = join(process.cwd(), 'uploads', 'apps', 'icons');
 
     await mkdir(uploadDir, {
@@ -66,5 +89,37 @@ export class AppsService {
     await writeFile(filePath, file.buffer);
 
     return `/uploads/apps/icons/${fileName}`;
+  }
+
+  private getIconExtension(file: Express.Multer.File) {
+    const extension = extname(file.originalname).toLowerCase();
+
+    if (extension) {
+      return extension;
+    }
+
+    if (file.mimetype === 'image/svg+xml') {
+      return '.svg';
+    }
+
+    if (file.mimetype === 'image/png') {
+      return '.png';
+    }
+
+    if (file.mimetype === 'image/webp') {
+      return '.webp';
+    }
+
+    return '.jpg';
+  }
+
+  private async removeIconFile(iconPath: string) {
+    if (!iconPath?.startsWith('/uploads/')) {
+      return;
+    }
+
+    const filePath = join(process.cwd(), iconPath);
+
+    await unlink(filePath).catch(() => undefined);
   }
 }

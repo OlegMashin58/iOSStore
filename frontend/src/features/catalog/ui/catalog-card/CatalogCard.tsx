@@ -19,7 +19,7 @@ export const CatalogCard = ({
   name,
   type,
   selected,
-  onToggle,
+  // onToggle,
 }: ICatalogCardProps) => {
   return (
     <div
@@ -27,7 +27,7 @@ export const CatalogCard = ({
         [styles.selected]: selected,
       })}
       id={id}
-      onClick={() => onToggle(id)}
+      // onClick={() => onToggle(id)}
     >
       <img src={icon} className={styles.logoIcon} />
       <div className={styles.textContainer}>

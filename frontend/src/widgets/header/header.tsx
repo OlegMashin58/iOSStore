@@ -39,17 +39,19 @@ export const Header = () => {
 
       <div className={styles.menu}>{getMenuItems()}</div>
 
-      <span onClick={handleOpenMenuDrawer} className={styles.menuBurger}>
-        <MenuIcon />
-      </span>
+      <div className={styles.actionContainer}>
+        <AuthActions onClick={handleOpenAuthModal} />
+
+        <span onClick={handleOpenMenuDrawer} className={styles.menuBurger}>
+          <MenuIcon />
+        </span>
+      </div>
 
       <MenuDrawer
         open={openMenuDrawer}
         onClose={handleCloseMenuDrawer}
         child={getMenuItems()}
       />
-
-      <AuthActions onClick={handleOpenAuthModal} />
 
       <AuthModal open={openAuthModal} onCancel={handleCancelAuthModal} />
     </header>

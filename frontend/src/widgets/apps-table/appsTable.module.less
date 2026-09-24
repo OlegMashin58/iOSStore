@@ -1,0 +1,35 @@
+.appsTable {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  & .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  & .appIcon {
+    display: block;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  & .actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  & .actionButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+}

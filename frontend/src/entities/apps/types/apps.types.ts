@@ -10,4 +10,6 @@ export interface IApp {
   createdAt: string
   updatedAt: string
   s3Key: string
+  bundleIdentifier: string
+  bundleVersion: string
 }

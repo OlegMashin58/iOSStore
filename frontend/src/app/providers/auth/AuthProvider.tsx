@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import { useMe } from '@features/auth/hooks/use-me'
 import type { IUser } from '@entities/users/types/users.types'
+import { getAccessToken } from '@shared/api/client'
 
 interface IAuthContext {
   user: IUser | null
@@ -16,16 +17,17 @@ interface IAuthProviderProps {
 }
 
 export const AuthProvider = ({ children }: IAuthProviderProps) => {
-  const { data, isLoading } = useMe()
+  const { data, isPending } = useMe()
 
   const user = data ?? null
+  const hasToken = Boolean(getAccessToken())
 
   return (
     <AuthContext.Provider
       value={{
         user,
         isAuth: Boolean(user),
-        isLoading,
+        isLoading: hasToken && isPending,
         isAdmin: Boolean(user),
       }}
     >

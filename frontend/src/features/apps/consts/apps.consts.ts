@@ -20,3 +20,5 @@ export const APP_CATEGORIES = [
     value: 'media',
   },
 ]
+
+export const APP_ICON_ACCEPT = 'image/jpeg,image/png,image/webp,image/svg+xml'

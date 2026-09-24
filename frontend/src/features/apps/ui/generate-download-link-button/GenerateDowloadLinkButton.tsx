@@ -3,15 +3,14 @@ import { Button } from '@shared/ui'
 import { message } from 'antd'
 
 interface Props {
-  appId: string
+  appIds: string[]
 }
 
-export const GenerateDownloadLinkButton = ({ appId }: Props) => {
+export const GenerateDownloadLinkButton = ({ appIds }: Props) => {
   const mutation = useCreateDownloadLink()
 
   const handleClick = async () => {
-    const result = await mutation.mutateAsync(appId)
-
+    const result = await mutation.mutateAsync(appIds)
     const url = new URL(result.url, window.location.origin).toString()
 
     await navigator.clipboard.writeText(url)
@@ -19,9 +18,18 @@ export const GenerateDownloadLinkButton = ({ appId }: Props) => {
     message.success('Ссылка создана и скопирована')
   }
 
+  const count = appIds.length
+  const title =
+    count > 1 ? `Сгенерировать ссылку (${count})` : 'Сгенерировать ссылку'
+
   return (
-    <Button loading={mutation.isPending} onClick={handleClick} view="primary">
-      Сгенерировать ссылку
+    <Button
+      loading={mutation.isPending}
+      disabled={count === 0}
+      onClick={handleClick}
+      view="primary"
+    >
+      {title}
     </Button>
   )
 }

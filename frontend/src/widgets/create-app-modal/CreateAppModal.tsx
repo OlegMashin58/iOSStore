@@ -1,38 +1,116 @@
-import { createApp } from '@features/apps/api'
+import { useEffect } from 'react'
 import type { ICreateApp } from '@features/apps/types/apps.types'
+import type { IApp } from '@entities/apps/types/apps.types'
 import { CreateAppForm } from '@features/apps/ui'
-import { Modal } from 'antd'
+import { useCreateApp, useUpdateApp } from '@features/apps/hooks'
+import { getAppIconUrl } from '@shared/utils'
+import { message, Modal } from 'antd'
 import { useForm } from 'antd/es/form/Form'
 
 interface ICreateAppModalProps {
   open: boolean
   onCancel: () => void
+  app?: IApp | null
 }
 
-export const CreateAppModal = ({ open, onCancel }: ICreateAppModalProps) => {
+export const CreateAppModal = ({
+  open,
+  onCancel,
+  app,
+}: ICreateAppModalProps) => {
   const [form] = useForm<ICreateApp>()
+  const { mutate: create, isPending: isCreating } = useCreateApp()
+  const { mutate: update, isPending: isUpdating } = useUpdateApp()
 
-  const handleCreate = (values: ICreateApp) => {
-    const normalized: ICreateApp = {
-      ...values,
-      s3Key: values.s3Key?.trim() ?? '',
-      bundleIdentifier: values.bundleIdentifier?.trim() ?? '',
-      bundleVersion: values.bundleVersion?.trim() ?? '',
+  const isEdit = Boolean(app)
+  const isPending = isCreating || isUpdating
+
+  useEffect(() => {
+    if (!open) {
+      return
     }
 
-    console.log('normalized before send', normalized) // проверь, что тут нет null
-    createApp(normalized)
+    if (!app) {
+      form.resetFields()
+      return
+    }
+
+    form.setFieldsValue({
+      name: app.name,
+      category: app.category,
+      price: app.price,
+      s3Key: app.s3Key ?? '',
+      bundleIdentifier: app.bundleIdentifier ?? '',
+      bundleVersion: app.bundleVersion ?? '',
+      icon: [
+        {
+          uid: '-1',
+          name: 'icon',
+          status: 'done',
+          url: getAppIconUrl(app.icon),
+        },
+      ],
+    })
+  }, [open, app, form])
+
+  const handleClose = () => {
+    form.resetFields()
+    onCancel()
+  }
+
+  const normalize = (values: ICreateApp): ICreateApp => ({
+    ...values,
+    s3Key: values.s3Key?.trim() ?? '',
+    bundleIdentifier: values.bundleIdentifier?.trim() ?? '',
+    bundleVersion: values.bundleVersion?.trim() ?? '',
+  })
+
+  const handleCreate = (values: ICreateApp) => {
+    const normalized = normalize(values)
+
+    if (app) {
+      update(
+        { id: app.id, values: normalized },
+        {
+          onSuccess: () => {
+            message.success('Приложение обновлено')
+            handleClose()
+          },
+          onError: () => {
+            message.error('Не удалось обновить приложение')
+          },
+        },
+      )
+      return
+    }
+
+    create(normalized, {
+      onSuccess: () => {
+        message.success('Приложение создано')
+        handleClose()
+      },
+      onError: () => {
+        message.error('Не удалось создать приложение')
+      },
+    })
   }
 
   return (
     <Modal
       open={open}
-      onCancel={onCancel}
+      onCancel={handleClose}
       footer={false}
       mask={{ closable: false }}
-      title={'Создать приложение'}
+      destroyOnHidden
+      title={isEdit ? 'Редактировать приложение' : 'Создать приложение'}
     >
-      <CreateAppForm form={form} onFinish={handleCreate} />
+      <CreateAppForm
+        form={form}
+        onFinish={handleCreate}
+        loading={isPending}
+        submitLabel={isEdit ? 'Сохранить' : 'Создать'}
+        iconRequired={!isEdit}
+      />
     </Modal>
   )
 }

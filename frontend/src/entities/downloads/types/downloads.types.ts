@@ -1,7 +1,9 @@
 import type { IApp } from '@entities/apps/types/apps.types'
 
+export type IDownloadApp = Pick<IApp, 'id' | 'name' | 'icon' | 'category'>
+
 export interface IDownloadInfo {
-  app: Pick<IApp, 'id' | 'name' | 'icon' | 'category'>
+  apps: IDownloadApp[]
   expiresAt: string
 }
 

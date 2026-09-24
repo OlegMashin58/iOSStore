@@ -21,10 +21,6 @@ export const getAppFormData = (app: ICreateApp) => {
   appendTextField(formData, 'bundleIdentifier', app.bundleIdentifier)
   appendTextField(formData, 'bundleVersion', app.bundleVersion)
 
-  for (const [key, value] of formData.entries()) {
-    console.log(key, value)
-  }
-
   if (app.icon) {
     const file = app.icon[0]?.originFileObj
 

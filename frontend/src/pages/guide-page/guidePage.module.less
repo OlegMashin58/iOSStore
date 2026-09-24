@@ -1,6 +1,22 @@
+@bp-mobile: 768px;
+
 .guidePageContainer {
   display: flex;
   flex-direction: column;
-  gap: 120px;
   padding: 50px;
+  align-items: center;
+  gap: 50px;
+
+  & .stepsContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: @bp-mobile) {
+  .guidePageContainer {
+    padding: 16px;
+  }
 }

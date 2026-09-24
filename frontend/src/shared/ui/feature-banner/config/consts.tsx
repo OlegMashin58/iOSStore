@@ -11,13 +11,15 @@ export const FEATURE_OPTIONS: IFeatureOptions[] = [
     id: 'secure',
     icon: <SecurityIcon />,
     title: '100% безопасность',
-    description: 'Проверенные приложения и надёжная оплата через СБП',
+    description:
+      'Проверенные приложения, оригинальные приложения, не jeilbreak',
+    // и надёжная оплата через СБП
   },
   {
     id: 'speed',
     icon: <SpeedIcon />,
     title: 'Моментальная доставка',
-    description: 'Вы получите ссылки на скачивание в течение нескольких секунд',
+    description: 'Вы получите ссылки на скачивание в течение нескольких минут',
   },
   {
     id: 'help',
