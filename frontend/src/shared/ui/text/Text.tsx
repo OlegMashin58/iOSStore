@@ -15,11 +15,17 @@ interface ITextProps {
     | 'subtitle'
     | 'small'
   className?: string
+  as?: 'span' | 'h1' | 'h2' | 'p'
 }
 
-export const Text = ({ text, variant, className }: ITextProps) => {
+export const Text = ({
+  text,
+  variant,
+  className,
+  as: Component = 'span',
+}: ITextProps) => {
   return (
-    <span
+    <Component
       className={classNames(styles.text, className, {
         [styles.normal]: variant === 'normal',
         [styles.hero]: variant === 'hero',
@@ -32,6 +38,6 @@ export const Text = ({ text, variant, className }: ITextProps) => {
       })}
     >
       {text}
-    </span>
+    </Component>
   )
 }

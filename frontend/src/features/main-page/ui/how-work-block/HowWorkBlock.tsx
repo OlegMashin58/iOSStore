@@ -18,6 +18,7 @@ export const HowWorkBlock = () => {
           className={styles.title}
           text={HOW_WORK_TEXTS.TITLE}
           variant="hero"
+          as="h2"
         />
         <Text
           className={styles.description}

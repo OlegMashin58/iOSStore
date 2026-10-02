@@ -3,7 +3,7 @@ import { Text } from '@shared/ui'
 import styles from './copyrightRow.module.less'
 
 export const CopyrightRow = () => {
-  const text = <p>&copy; iOS Store. Все права защищены.</p>
+  const text = <p>&copy; iOSStore. Все права защищены.</p>
 
   return (
     <div className={styles.rowContainer}>

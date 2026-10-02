@@ -13,7 +13,7 @@ export const HeroBlock = ({ title, description }: IHeroBlockProps) => {
   return (
     <div className={styles.heroBlockContainer}>
       <div className={styles.textContainer}>
-        <Text variant="hero" text={title} />
+        <Text variant="hero" text={title} as="h1" />
         <Text variant="normal" text={description} />
       </div>
 

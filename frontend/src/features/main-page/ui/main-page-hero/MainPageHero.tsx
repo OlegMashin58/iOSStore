@@ -9,13 +9,13 @@ const TEXTS = {
   EYEBROW: 'Приложения для вашего iPhone',
   TITLE: (
     <>
-      Дистанционная
-      <br />
       Установка приложений
+      <br />
+      на iPhone
     </>
   ),
   DESCRIPTION:
-    'Официальные приложения, которые вы давно искали. Быстрая оплата через СБП, удобная доставка и поддержка на каждом этапе.',
+    'Официальные приложения, которые вы давно искали. Помогу установить удаленные приложения на ваш iPhone. Установка происходит дистанционно.',
   CATALOG: 'Перейти в каталог',
   HOW_IT_WORKS: 'Как это работает',
   IMAGE_ALT: 'iPhone с приложениями, которые недоступны в App Store',
@@ -34,7 +34,12 @@ export const MainPageHero = () => {
               className={styles.eyebrow}
               text={TEXTS.EYEBROW}
             />
-            <Text variant="hero" className={styles.title} text={TEXTS.TITLE} />
+            <Text
+              variant="hero"
+              className={styles.title}
+              text={TEXTS.TITLE}
+              as="h1"
+            />
             <Text
               variant="normal"
               className={styles.description}

@@ -1,7 +1,7 @@
 import type { IMenu } from './types'
 
 export const TEXTS = {
-  SITE_NAME: 'iOS Store',
+  SITE_NAME: 'iOSStore',
   DESCRIPTION: 'Приложения для IPhone',
   REGISTRATION: 'Войти/Регистрация',
   LOGIN: 'Войти',
