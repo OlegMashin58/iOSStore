@@ -1,6 +1,6 @@
 {
-  "name": "iOSStore — установка приложений на iPhone",
-  "short_name": "iOSStore",
+  "name": "iOS Store — установка приложений на iPhone",
+  "short_name": "iOS Store",
   "lang": "ru",
   "start_url": "/",
   "display": "browser",

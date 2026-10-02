@@ -1,7 +1,7 @@
-export const SITE_NAME = 'iOSStore'
+export const SITE_NAME = 'iOS Store'
+export const SITE_URL = 'https://1osstore.ru'
 
-export const DEFAULT_TITLE =
-  'Установка приложений на iPhone | iOSStore'
+export const DEFAULT_TITLE = 'Установка приложений на iPhone | iOS Store'
 
 export const DEFAULT_DESCRIPTION =
   'Установка приложений на iPhone удалённо. Каталог приложений, которых нет в App Store. Быстрая оплата через СБП и поддержка на каждом шаге.'
@@ -23,13 +23,13 @@ export const SEO_PAGES: ISeoPage[] = [
   },
   {
     path: '/catalog',
-    title: 'Каталог приложений для iPhone | iOSStore',
+    title: 'Каталог приложений для iPhone | iOS Store',
     description:
       'Каталог приложений для iPhone: соцсети, банки и сервисы, которых нет в App Store. Выберите приложения и получите ссылки на установку.',
   },
   {
     path: '/guide',
-    title: 'Инструкция по установке приложений на iPhone | iOSStore',
+    title: 'Инструкция по установке приложений на iPhone | iOS Store',
     description:
       'Пошаговая инструкция: как установить приложение на iPhone по ссылке. Простые шаги без лишних сложностей.',
   },
@@ -42,11 +42,11 @@ export const getSiteUrl = () => {
     return fromEnv
   }
 
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
     return window.location.origin
   }
 
-  return ''
+  return SITE_URL
 }
 
 export const getSeoForPath = (pathname: string): ISeoPage => {

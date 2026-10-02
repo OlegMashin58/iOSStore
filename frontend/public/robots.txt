@@ -3,4 +3,4 @@ Allow: /
 Disallow: /account
 Disallow: /download
 
-Sitemap: /sitemap.xml
+Sitemap: https://1osstore.ru/sitemap.xml
