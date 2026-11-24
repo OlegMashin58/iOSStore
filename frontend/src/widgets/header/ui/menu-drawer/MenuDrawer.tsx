@@ -11,7 +11,12 @@ interface MenuDrawerProps {
 
 export const MenuDrawer = ({ open, onClose, child }: MenuDrawerProps) => {
   return (
-    <Drawer open={open} onClose={onClose} size={'50%'}>
+    <Drawer
+      title="Меню сайта"
+      open={open}
+      onClose={onClose}
+      size="min(360px, 100vw)"
+    >
       <div className={styles.menuContainer}>{child}</div>
     </Drawer>
   )

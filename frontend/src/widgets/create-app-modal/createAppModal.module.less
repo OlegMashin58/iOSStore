@@ -1,0 +1,35 @@
+.body {
+  padding-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .dialog {
+    top: 12px;
+    padding-bottom: 12px;
+
+    .close {
+      width: 44px;
+      height: 44px;
+    }
+
+    .body {
+      :global(.ant-form-item) {
+        margin-bottom: 16px;
+      }
+
+      :global(.ant-input),
+      :global(.ant-select) {
+        min-height: 44px;
+        font-size: 16px;
+      }
+
+      button {
+        min-height: 44px;
+      }
+
+      button[type='submit'] {
+        width: 100%;
+      }
+    }
+  }
+}

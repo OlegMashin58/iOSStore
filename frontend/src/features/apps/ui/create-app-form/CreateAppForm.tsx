@@ -28,6 +28,7 @@ export const CreateAppForm = ({
       layout="vertical"
       requiredMark={false}
       onFinish={onFinish}
+      scrollToFirstError={{ focus: true }}
     >
       <Form.Item
         name="icon"
@@ -73,7 +74,7 @@ export const CreateAppForm = ({
         label="Цена"
         rules={[{ required: true, message: 'Укажите цену' }]}
       >
-        <Input placeholder="Цена" autoComplete="off" />
+        <Input placeholder="Цена" autoComplete="off" inputMode="decimal" />
       </Form.Item>
 
       <Form.Item

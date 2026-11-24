@@ -1,6 +1,18 @@
+.title {
+  overflow-wrap: anywhere;
+}
+
 .footer {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   justify-content: end;
+}
+
+@media (max-width: 480px) {
+  .footer button {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
 }

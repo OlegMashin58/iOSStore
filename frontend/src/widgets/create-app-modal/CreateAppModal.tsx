@@ -7,6 +7,8 @@ import { getAppIconUrl } from '@shared/utils'
 import { message, Modal } from 'antd'
 import { useForm } from 'antd/es/form/Form'
 
+import styles from './createAppModal.module.less'
+
 interface ICreateAppModalProps {
   open: boolean
   onCancel: () => void
@@ -97,11 +99,13 @@ export const CreateAppModal = ({
 
   return (
     <Modal
+      className={styles.dialog}
       open={open}
       onCancel={handleClose}
       footer={false}
       mask={{ closable: false }}
       destroyOnHidden
+      classNames={{ body: styles.body, close: styles.close }}
       title={isEdit ? 'Редактировать приложение' : 'Создать приложение'}
     >
       <CreateAppForm

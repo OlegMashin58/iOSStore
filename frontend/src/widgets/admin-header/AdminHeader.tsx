@@ -14,13 +14,19 @@ export const AdminHeader = () => {
   return (
     <>
       <div className={styles.adminHeader}>
-        <Text variant="hero" text={'Приложения'} />
+        <Text
+          as="h1"
+          variant="hero"
+          className={styles.heading}
+          text="Приложения"
+        />
 
         <Button
           view="primary"
           onClick={handleOpenModal}
           icon={<PlusIcon stroke="#fff" />}
           iconPlacement="start"
+          className={styles.addButton}
         >
           Добавить приложение
         </Button>

@@ -1,5 +1,6 @@
 .accountLayout {
   min-height: 100vh;
+  min-height: 100dvh;
 
   display: flex;
   flex-direction: column;
@@ -7,55 +8,101 @@
 
 .content {
   flex: 1;
-  min-height: 0;
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  gap: clamp(16px, 2vw, 30px);
+  padding: clamp(16px, 3vw, 50px);
+  background-color: var(--background);
+}
 
+.menuPanel,
+.contentPanel {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background-color: var(--surface);
+}
+
+.menuPanel {
   display: flex;
-  gap: 30px;
+  flex-direction: column;
+  align-self: start;
+  gap: 4px;
+  padding: 8px;
+}
 
-  padding: 50px;
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
   box-sizing: border-box;
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
 
-  background-color: #f8f7f5;
+  svg {
+    flex: none;
+  }
+
+  &:hover {
+    background-color: var(--background);
+  }
+
+  &[aria-current='page'] {
+    color: var(--accent-hover);
+    background-color: var(--accent-light);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}
+
+.contentPanel {
+  padding: clamp(16px, 2vw, 28px);
+}
+
+@media (max-width: 900px) {
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
 
   .menuPanel {
-    flex: 0 0 15%;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
 
-    padding: 10px;
-    box-sizing: border-box;
+  .menuItem {
+    flex: 1 1 auto;
+    justify-content: center;
+    text-align: center;
+  }
+}
 
-    border-radius: 16px;
+@media (max-width: 480px) {
+  .content {
+    gap: 12px;
+    padding: 12px;
+  }
 
-    box-shadow:
-      0 2px 4px rgba(37, 33, 30, 0.02),
-      0 8px 20px rgba(37, 33, 30, 0.04),
-      0 20px 40px rgba(37, 33, 30, 0.06);
+  .menuPanel {
+    padding: 4px;
+  }
 
-    .menuRoot {
-      border: none;
-      background-color: #f8f7f5;
-
-      .menuItem {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-    }
+  .menuItem {
+    gap: 6px;
+    padding-inline: 6px;
+    font-size: 14px;
   }
 
   .contentPanel {
-    flex: 1;
-    min-width: 0;
-
-    padding: 20px;
-    box-sizing: border-box;
-
-    border-radius: 16px;
-
-    background-color: #fff;
-
-    box-shadow:
-      0 2px 4px rgba(37, 33, 30, 0.02),
-      0 8px 20px rgba(37, 33, 30, 0.04),
-      0 20px 40px rgba(37, 33, 30, 0.06);
+    padding: 12px;
   }
 }

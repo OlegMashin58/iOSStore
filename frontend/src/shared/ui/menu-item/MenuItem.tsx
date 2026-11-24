@@ -7,17 +7,17 @@ import styles from './menuItem.module.less'
 import classNames from 'classnames'
 
 interface MenuItemProps {
-  key: string
   path: string
   icon?: JSX.Element
   children: ReactNode
+  onClick?: () => void
 }
 
-export const MenuItem = ({ key, path, icon, children }: MenuItemProps) => {
+export const MenuItem = ({ path, icon, children, onClick }: MenuItemProps) => {
   return (
     <NavLink
-      key={key}
       to={path}
+      onClick={onClick}
       className={({ isActive }) =>
         classNames(
           styles.menuItem,

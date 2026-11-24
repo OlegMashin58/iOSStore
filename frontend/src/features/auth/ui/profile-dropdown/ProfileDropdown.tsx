@@ -49,9 +49,14 @@ export const ProfileDropdown = () => {
           itemIcon: styles.dropdownIcon,
         }}
       >
-        <div className={styles.dropdownContainer}>
+        <button
+          type="button"
+          className={styles.dropdownContainer}
+          aria-label="Меню профиля"
+          aria-haspopup="menu"
+        >
           <ProfileIcon />
-        </div>
+        </button>
       </Dropdown>
 
       <ConfirmationModal

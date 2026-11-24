@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import {
   MainPage,
   CatalogPage,
@@ -28,9 +28,10 @@ export const App = () => {
         </Route>
 
         <Route element={<RequireAuth />}>
-          <Route element={<AccountLayout />}>
-            <Route path="/account/profile" element={<ProfilePage />} />
-            <Route path="/account/apps" element={<AdminAppsPage />} />
+          <Route path="/account" element={<AccountLayout />}>
+            <Route index element={<Navigate to="profile" replace />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="apps" element={<AdminAppsPage />} />
           </Route>
         </Route>
 

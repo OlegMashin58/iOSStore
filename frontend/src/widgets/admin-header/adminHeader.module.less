@@ -1,6 +1,19 @@
 .adminHeader {
-  width: 100%;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+
+  .heading {
+    font-size: clamp(26px, 5vw, 42px);
+    line-height: 1.15;
+  }
+}
+
+@media (max-width: 600px) {
+  .adminHeader .addButton {
+    width: 100%;
+    min-height: 44px;
+  }
 }

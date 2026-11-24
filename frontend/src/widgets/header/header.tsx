@@ -20,9 +20,11 @@ export const Header = () => {
   const handleOpenMenuDrawer = () => setIsOpenMenuDrawer(true)
   const handleCloseMenuDrawer = () => setIsOpenMenuDrawer(false)
 
-  const getMenuItems = () => {
+  const getMenuItems = (onClick?: () => void) => {
     return MENU_OPTIONS.map((item) => (
-      <MenuItem children={item.name} path={item.path} key={item.key} />
+      <MenuItem path={item.path} key={item.key} onClick={onClick}>
+        {item.name}
+      </MenuItem>
     ))
   }
 
@@ -42,15 +44,21 @@ export const Header = () => {
       <div className={styles.actionContainer}>
         <AuthActions onClick={handleOpenAuthModal} />
 
-        <span onClick={handleOpenMenuDrawer} className={styles.menuBurger}>
+        <button
+          type="button"
+          onClick={handleOpenMenuDrawer}
+          className={styles.menuBurger}
+          aria-label="Открыть меню сайта"
+          aria-expanded={openMenuDrawer}
+        >
           <MenuIcon />
-        </span>
+        </button>
       </div>
 
       <MenuDrawer
         open={openMenuDrawer}
         onClose={handleCloseMenuDrawer}
-        child={getMenuItems()}
+        child={getMenuItems(handleCloseMenuDrawer)}
       />
 
       <AuthModal open={openAuthModal} onCancel={handleCancelAuthModal} />

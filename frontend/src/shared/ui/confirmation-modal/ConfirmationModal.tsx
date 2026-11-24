@@ -38,6 +38,7 @@ export const ConfirmationModal = ({
       open={open}
       onCancel={onCancel}
       title={title}
+      classNames={{ title: styles.title }}
       footer={renderFooter()}
       mask={{ closable: false }}
       centered
