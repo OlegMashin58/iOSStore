@@ -71,15 +71,21 @@ export class DownloadsService {
   async getLink(token: string) {
     const link = await this.findLink(token);
 
-    return {
-      apps: link.apps.map((app) => ({
+    const apps = await Promise.all(
+      link.apps.map(async (app) => ({
         id: app.id,
         name: app.name,
         category: app.category,
         icon: app.icon,
+        version: app.appVersion?.trim() || app.bundleVersion,
+        minimumIosVersion: app.minimumIosVersion || null,
+        sizeBytes: app.s3Key
+          ? await this.storageService.getFileSize(app.s3Key).catch(() => null)
+          : null,
       })),
-      expiresAt: link.expiresAt,
-    };
+    );
+
+    return { apps, expiresAt: link.expiresAt };
   }
 
   /**

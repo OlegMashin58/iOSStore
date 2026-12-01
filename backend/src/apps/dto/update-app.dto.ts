@@ -1,4 +1,4 @@
-import { IsEnum, IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 import { AppCategory } from '../entities/app.entity.js';
 
@@ -26,4 +26,15 @@ export class UpdateAppDto {
   @IsOptional()
   @IsString()
   bundleVersion?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  appVersion?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  @Matches(/^(?:\d+(?:\.\d+){0,2})?$/)
+  minimumIosVersion?: string;
 }

@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  GetObjectCommand,
+  HeadObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 @Injectable()
@@ -20,6 +24,15 @@ export class StorageService {
     });
 
     this.bucket = this.configService.getOrThrow<string>('S3_BUCKET');
+  }
+
+  async getFileSize(key: string) {
+    const command = new HeadObjectCommand({ Bucket: this.bucket, Key: key });
+    const { ContentLength } = await this.client.send(command, {
+      abortSignal: AbortSignal.timeout(2500),
+    });
+
+    return ContentLength ?? null;
   }
 
   async getDownloadUrl(key: string, expiresIn = 300) {

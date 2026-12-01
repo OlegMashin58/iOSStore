@@ -51,4 +51,10 @@ export class App {
 
   @Column({ type: 'varchar', nullable: true })
   bundleVersion: string | null;
+
+  @Column({ type: 'varchar', length: 64, nullable: true })
+  appVersion: string | null;
+
+  @Column({ type: 'varchar', length: 32, nullable: true })
+  minimumIosVersion: string | null;
 }
