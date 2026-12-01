@@ -20,6 +20,8 @@ export const getAppFormData = (app: ICreateApp) => {
   appendTextField(formData, 's3Key', app.s3Key)
   appendTextField(formData, 'bundleIdentifier', app.bundleIdentifier)
   appendTextField(formData, 'bundleVersion', app.bundleVersion)
+  appendTextField(formData, 'appVersion', app.appVersion)
+  appendTextField(formData, 'minimumIosVersion', app.minimumIosVersion)
 
   if (app.icon) {
     const file = app.icon[0]?.originFileObj

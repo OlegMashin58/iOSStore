@@ -1,4 +1,4 @@
-import { Image, Spin } from 'antd'
+import { Image, QRCode, Spin } from 'antd'
 import { useParams } from 'react-router-dom'
 import { DownloadIcon, TimerIcon } from '@assets/icons'
 import { useDownloadInfo } from '@entities/downloads/hooks/use-download-info'
@@ -6,9 +6,13 @@ import { Button, Text } from '@shared/ui'
 import { formatDuration, getAppIconUrl, getCategory } from '@shared/utils'
 import { useCountdown } from '@shared/hooks/use-countdown'
 import classNames from 'classnames'
-import type { IDownloadApp } from '@entities/downloads/types/downloads.types'
-
 import styles from './downloaPage.module.less'
+
+const sizeFormatter = new Intl.NumberFormat('ru-RU', {
+  style: 'unit',
+  unit: 'megabyte',
+  maximumFractionDigits: 1,
+})
 
 export const DownloadPage = () => {
   const { token = '' } = useParams()
@@ -34,14 +38,15 @@ export const DownloadPage = () => {
   }
 
   const handleInstall = (appId: string) => {
-    const manifestUrl =
-      `${window.location.origin}` +
-      `${import.meta.env.VITE_API_URL}` +
-      `/downloads/${token}/apps/${appId}/manifest.plist`
+    const apiUrl = import.meta.env.VITE_API_URL.replace(/\/$/, '')
+    const manifestUrl = new URL(
+      `${apiUrl}/downloads/${token}/apps/${appId}/manifest.plist`,
+      window.location.origin,
+    )
 
     const installUrl =
       `itms-services://?action=download-manifest&url=` +
-      encodeURIComponent(manifestUrl)
+      encodeURIComponent(manifestUrl.href)
 
     window.location.href = installUrl
   }
@@ -49,65 +54,133 @@ export const DownloadPage = () => {
   const timer = `Ссылка будет действительна еще ${formatDuration(timeLeftMs)}`
   const isMultiple = data.apps.length > 1
 
-  const renderInstallButton = (app: IDownloadApp) => (
-    <Button
-      view="primary"
-      onClick={() => handleInstall(app.id)}
-      icon={<DownloadIcon stroke="#fff" />}
-    >
-      Установить
-    </Button>
-  )
-
   return (
-    <div className={styles.downloadPage}>
+    <main className={styles.downloadPage}>
       <div
         className={classNames(styles.block, {
           [styles.multiple]: isMultiple,
         })}
       >
-        {isMultiple ? (
-          <div className={styles.appsList}>
-            {data.apps.map((app) => (
-              <div className={styles.appInfo} key={app.id}>
+        <div className={styles.appsList}>
+          {data.apps.map((app) => (
+            <article className={styles.appInfo} key={app.id}>
+              <div className={styles.appIdentity}>
                 <Image
                   src={getAppIconUrl(app.icon)}
+                  alt=""
                   preview={false}
-                  width={56}
-                  height={56}
+                  width={isMultiple ? 56 : 88}
+                  height={isMultiple ? 56 : 88}
+                  className={styles.appIcon}
                 />
                 <div className={styles.appMeta}>
-                  <Text variant="title" text={app.name} />
+                  <Text
+                    as={isMultiple ? 'h2' : 'h1'}
+                    variant="title"
+                    text={app.name}
+                  />
                   <Text variant="subtitle" text={getCategory(app.category)} />
                 </div>
-                {renderInstallButton(app)}
               </div>
-            ))}
+
+              <dl className={styles.appDetails}>
+                <div>
+                  <dt>Версия</dt>
+                  <dd>{app.version || 'Нет данных'}</dd>
+                </div>
+                <div>
+                  <dt>Требуется iOS</dt>
+                  <dd>
+                    {app.minimumIosVersion
+                      ? `${app.minimumIosVersion} и новее`
+                      : 'Нет данных'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Размер</dt>
+                  <dd>
+                    {app.sizeBytes == null
+                      ? 'Нет данных'
+                      : sizeFormatter.format(app.sizeBytes / 1_000_000)}
+                  </dd>
+                </div>
+              </dl>
+
+              <Button
+                className={styles.installButton}
+                view="primary"
+                onClick={() => handleInstall(app.id)}
+                icon={<DownloadIcon stroke="#fff" />}
+                aria-label={`Установить ${app.name}`}
+              >
+                Установить
+              </Button>
+            </article>
+          ))}
+        </div>
+
+        <p className={styles.installHelp}>
+          Возможно, ссылка открылась внутри Avito или другого приложения:
+          нажмите «⋯» в углу экрана, выберите{' '}
+          <strong>«Открыть в Safari»</strong> и нажмите кнопку ещё раз. Не
+          помогло или вышла ошибка — напишите специалисту.
+        </p>
+
+        <section className={styles.qrSection} aria-labelledby="install-qr-title">
+          <QRCode
+            value={window.location.href}
+            size={128}
+            marginSize={4}
+            bordered={false}
+            bgColor="#fff"
+            role="img"
+            aria-label="QR-код ссылки на установку"
+          />
+          <div>
+            <h2 className={styles.qrTitle} id="install-qr-title">
+              Установить на другом устройстве
+            </h2>
+            <p className={styles.qrInstructions}>
+              Наведите камеру iPhone на QR-код и откройте ссылку.
+            </p>
           </div>
-        ) : (
-          <>
-            <div className={styles.appInfo}>
-              <Image
-                src={getAppIconUrl(data.apps[0].icon)}
-                preview={false}
-                width={96}
-                height={96}
-              />
-              <Text variant="title" text={data.apps[0].name} />
-              <Text
-                variant="subtitle"
-                text={getCategory(data.apps[0].category)}
-              />
-            </div>
-            {renderInstallButton(data.apps[0])}
-          </>
-        )}
+        </section>
 
         <div className={styles.timerContainer}>
           <TimerIcon />
           <Text text={timer} variant="small" />
         </div>
+
+        <section className={styles.nextSteps} aria-labelledby="next-steps-title">
+          <h2 id="next-steps-title">Что дальше</h2>
+          <ol>
+            <li>
+              <strong>Дождитесь полной загрузки.</strong> Значок приложения
+              появится на экране «Домой»; пока идёт загрузка, он затемнён.
+              Открывать приложение пока не нужно.
+            </li>
+            <li>
+              <strong>Оплатите.</strong> Напишите мне, что приложение
+              загрузилось, — я подскажу, как оплатить.
+            </li>
+            <li>
+              <strong>Активируйте приложение.</strong> Я пришлю временный Apple
+              ID. Войдите в него только в разделе «Контент и покупки». Из
+              iCloud выходить не нужно.
+            </li>
+            <li>
+              <strong>Проверьте и верните свой Apple ID</strong> в том же
+              разделе.
+            </li>
+          </ol>
+          <p>
+            <strong>
+              Если после оплаты приложение не заработало — вернём за него
+              деньги.
+            </strong>
+          </p>
+        </section>
       </div>
-    </div>
+    </main>
   )
 }

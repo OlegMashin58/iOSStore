@@ -44,6 +44,8 @@ export const CreateAppModal = ({
       s3Key: app.s3Key ?? '',
       bundleIdentifier: app.bundleIdentifier ?? '',
       bundleVersion: app.bundleVersion ?? '',
+      appVersion: app.appVersion ?? '',
+      minimumIosVersion: app.minimumIosVersion ?? '',
       icon: [
         {
           uid: '-1',
@@ -65,6 +67,8 @@ export const CreateAppModal = ({
     s3Key: values.s3Key?.trim() ?? '',
     bundleIdentifier: values.bundleIdentifier?.trim() ?? '',
     bundleVersion: values.bundleVersion?.trim() ?? '',
+    appVersion: values.appVersion?.trim() ?? '',
+    minimumIosVersion: values.minimumIosVersion?.trim() ?? '',
   })
 
   const handleCreate = (values: ICreateApp) => {

@@ -12,4 +12,6 @@ export interface IApp {
   s3Key: string
   bundleIdentifier: string
   bundleVersion: string
+  appVersion?: string | null
+  minimumIosVersion?: string | null
 }

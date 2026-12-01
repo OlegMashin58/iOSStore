@@ -9,4 +9,6 @@ export interface ICreateApp {
   s3Key: string
   bundleIdentifier: string
   bundleVersion: string
+  appVersion?: string
+  minimumIosVersion?: string
 }

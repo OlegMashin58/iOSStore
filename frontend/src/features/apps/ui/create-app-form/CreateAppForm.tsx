@@ -101,6 +101,31 @@ export const CreateAppForm = ({
         <Input placeholder="bundleVersion" autoComplete="off" />
       </Form.Item>
 
+      <Form.Item name="appVersion" label="Версия приложения">
+        <Input
+          placeholder="По умолчанию — bundleVersion"
+          autoComplete="off"
+          maxLength={64}
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="minimumIosVersion"
+        label="Минимальная версия iOS"
+        rules={[
+          {
+            pattern: /^(?:\d+(?:\.\d+){0,2})?$/,
+            message: 'Введите версию в формате 16.0 или 15.8.3',
+          },
+        ]}
+      >
+        <Input
+          placeholder="Например, 16.0"
+          autoComplete="off"
+          maxLength={32}
+        />
+      </Form.Item>
+
       <Button view="primary" htmlType="submit" loading={loading}>
         {submitLabel}
       </Button>
