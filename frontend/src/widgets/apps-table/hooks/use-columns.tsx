@@ -35,6 +35,7 @@ export const useColumns = ({
           alt={app.name}
           width={32}
           height={32}
+          draggable={false}
           className={styles.appIcon}
         />
       ),

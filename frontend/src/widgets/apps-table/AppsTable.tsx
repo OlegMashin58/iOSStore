@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { Checkbox, Empty, Spin, Switch, Table, message } from 'antd'
-import { useState } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
 import { useAuth } from '@app/providers/auth/AuthProvider'
 import { adminAppsQueryKey, appsQueryKey } from '@entities/apps/api/apps.query'
 import { useTableData, useColumns } from './hooks'
@@ -22,6 +22,7 @@ import {
   SortableTableRow,
   type SortableTableRowProps,
 } from './SortableAppRow'
+import { appRowSensors, isAppRowControl } from './row-interaction'
 
 import styles from './appsTable.module.less'
 
@@ -37,6 +38,7 @@ export const AppsTable = () => {
   const isAdmin = Boolean(user?.isAdmin)
   const queryClient = useQueryClient()
   const { apps, isLoading, isError } = useTableData(isAdmin)
+  const pointerDragged = useRef(false)
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([])
   const [editingApp, setEditingApp] = useState<IApp | null>(null)
   const [appToDelete, setAppToDelete] = useState<IApp | null>(null)
@@ -101,6 +103,20 @@ export const AppsTable = () => {
     renderVisibility: isAdmin ? renderVisibility : undefined,
   })
 
+  const handleRowClick = (event: MouseEvent, id: string) => {
+    if (
+      event.defaultPrevented ||
+      (event.detail > 0 && pointerDragged.current) ||
+      isAppRowControl(event.target)
+    ) {
+      return
+    }
+
+    setSelectedRowKeys((keys) =>
+      keys.includes(id) ? keys.filter((key) => key !== id) : [...keys, id],
+    )
+  }
+
   const handleDragEnd = ({ canceled, operation: { source } }: DragEndEvent) => {
     if (canceled || !canReorder || !isSortable(source)) {
       return
@@ -115,6 +131,14 @@ export const AppsTable = () => {
     const [movedApp] = nextApps.splice(initialIndex, 1)
     nextApps.splice(index, 0, movedApp)
     reorder.mutate(nextApps)
+  }
+
+  const dragHandlers = {
+    sensors: appRowSensors,
+    onBeforeDragStart: () => {
+      pointerDragged.current = true
+    },
+    onDragEnd: handleDragEnd,
   }
 
   const handleConfirmDelete = () => {
@@ -135,7 +159,12 @@ export const AppsTable = () => {
   }
 
   return (
-    <div className={styles.appsTable}>
+    <div
+      className={styles.appsTable}
+      onPointerDownCapture={() => {
+        pointerDragged.current = false
+      }}
+    >
       <div className={styles.toolbar}>
         <Text
           variant="normal"
@@ -162,15 +191,19 @@ export const AppsTable = () => {
 
       <div className={styles.tableContainer}>
         <div className={styles.desktopTable}>
-          <DragDropProvider onDragEnd={handleDragEnd}>
+          <DragDropProvider {...dragHandlers}>
             <Table
               rowKey="id"
               columns={columns}
               dataSource={visibleApps}
               components={{ body: { row: SortableTableRow } }}
-              onRow={(_, index): SortableTableRowProps => ({
+              onRow={(app, index): SortableTableRowProps => ({
                 'data-sort-index': index,
                 'data-sort-disabled': !canReorder,
+                className: canReorder
+                  ? styles.draggableRow
+                  : styles.selectableRow,
+                onClick: (event) => handleRowClick(event, app.id),
               })}
               pagination={false}
               bordered
@@ -212,7 +245,7 @@ export const AppsTable = () => {
                 >
                   Выбрать все
                 </Checkbox>
-                <DragDropProvider onDragEnd={handleDragEnd}>
+                <DragDropProvider {...dragHandlers}>
                   <ul className={styles.appList}>
                     {visibleApps.map((app, index) => (
                       <SortableListRow
@@ -221,24 +254,20 @@ export const AppsTable = () => {
                         index={index}
                         name={app.name}
                         disabled={!canReorder}
+                        onClick={(event) => handleRowClick(event, app.id)}
                       >
                         <button
                           type="button"
                           className={styles.appSelection}
+                          data-app-row-select="true"
                           aria-pressed={selectedIds.has(app.id)}
-                          onClick={() =>
-                            setSelectedRowKeys((keys) =>
-                              keys.includes(app.id)
-                                ? keys.filter((id) => id !== app.id)
-                                : [...keys, app.id],
-                            )
-                          }
                         >
                           <img
                             src={getAppIconUrl(app.icon)}
                             alt=""
                             width={28}
                             height={28}
+                            draggable={false}
                             className={styles.appIcon}
                           />
                           {app.name}
