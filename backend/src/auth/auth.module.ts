@@ -7,7 +7,6 @@ import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
-import type { StringValue } from 'ms';
 import { AdminSeed } from '../seeds/admin.seed.js';
 
 @Module({
@@ -24,11 +23,6 @@ import { AdminSeed } from '../seeds/admin.seed.js';
 
       useFactory: (configService: ConfigService) => ({
         secret: configService.getOrThrow<string>('JWT_SECRET'),
-
-        signOptions: {
-          expiresIn: (configService.get<string>('JWT_EXPIRES_IN') ||
-            '7d') as StringValue,
-        },
       }),
     }),
   ],

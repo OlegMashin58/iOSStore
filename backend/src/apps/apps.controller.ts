@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Delete,
+  HttpCode,
+  HttpStatus,
   MaxFileSizeValidator,
   Param,
   ParseFilePipe,
@@ -17,6 +19,7 @@ import { memoryStorage } from 'multer';
 
 import { AppsService } from './apps.service.js';
 import { CreateAppDto } from './dto/create-app.dto.js';
+import { ReorderAppsDto } from './dto/reorder-apps.dto.js';
 import { UpdateAppDto } from './dto/update-app.dto.js';
 import { IconFileValidator } from './validators/icon-file.validator.js';
 
@@ -56,6 +59,13 @@ export class AppsController {
     icon: Express.Multer.File,
   ) {
     return this.appsService.create(dto, icon);
+  }
+
+  @Put('order')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async reorder(@Body() dto: ReorderAppsDto) {
+    await this.appsService.reorder(dto.appIds);
   }
 
   @Put(':id')

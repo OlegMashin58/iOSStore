@@ -9,6 +9,7 @@ export interface IApp {
   price: number
   createdAt: string
   updatedAt: string
+  sortOrder?: number | null
   s3Key: string
   bundleIdentifier: string
   bundleVersion: string

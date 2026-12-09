@@ -123,7 +123,7 @@ export const DownloadPage = () => {
           Возможно, ссылка открылась внутри Avito или другого приложения:
           нажмите «⋯» в углу экрана, выберите{' '}
           <strong>«Открыть в Safari»</strong> и нажмите кнопку ещё раз. Не
-          помогло или вышла ошибка — напишите специалисту.
+          помогло или вышла ошибка — напишите мне.
         </p>
 
         <section className={styles.qrSection} aria-labelledby="install-qr-title">

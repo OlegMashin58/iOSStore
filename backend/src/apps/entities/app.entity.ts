@@ -40,6 +40,9 @@ export class App {
   })
   price: string | null;
 
+  @Column({ type: 'integer', nullable: true, update: false })
+  sortOrder: number | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

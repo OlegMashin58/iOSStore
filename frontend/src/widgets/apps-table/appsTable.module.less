@@ -1,7 +1,21 @@
 .appsTable {
+  --button-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  &:has(.resetSelection) {
+    padding-bottom: 56px;
+  }
+
+  & .resetSelection {
+    position: fixed;
+    inset-inline-end: 16px;
+    inset-block-end: var(--button-bottom);
+    z-index: 2;
+    box-shadow: 0 4px 16px rgba(37, 33, 30, 0.16);
+  }
 
   & .toolbar {
     display: flex;
@@ -18,12 +32,6 @@
     background: #fff;
   }
 
-  & .actions {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
   & .actionButton {
     display: inline-flex;
     align-items: center;
@@ -33,6 +41,41 @@
     background: transparent;
     cursor: pointer;
   }
+}
+
+.dragHandle {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: grab;
+  touch-action: none;
+
+  &:hover:not(:disabled) {
+    background: var(--accent-light);
+  }
+
+  &:active:not(:disabled) {
+    cursor: grabbing;
+  }
+
+  &:disabled {
+    opacity: 0.42;
+    cursor: default;
+    touch-action: auto;
+  }
+}
+
+.grip {
+  width: 12px;
+  height: 18px;
+  background: radial-gradient(circle, currentColor 1.15px, transparent 1.5px) 0
+    0 / 6px 6px;
 }
 
 .tableContainer {
@@ -64,78 +107,51 @@
     margin-bottom: 8px;
   }
 
-  .cards {
+  .appList {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    gap: 12px;
+    gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .card {
+  .appRow {
     display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 12px;
+    align-items: center;
     border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow-wrap: anywhere;
+    border-radius: 8px;
+    background: var(--surface);
 
-    &:has(input:checked) {
+    &:has([aria-pressed='true']) {
       border-color: var(--accent);
-      background-color: var(--background);
+      background: var(--accent-light);
+    }
+
+    .dragHandle {
+      flex: 0 0 44px;
+      height: 44px;
     }
   }
 
-  .cardSelection {
+  .appSelection {
     display: flex;
     align-items: center;
-    width: 100%;
-    min-height: 44px;
-  }
-
-  .cardHeading {
-    display: flex;
-    align-items: center;
+    flex: 1;
     gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 8px 4px 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
 
     img {
       flex-shrink: 0;
-    }
-  }
-
-  .cardMeta {
-    display: block;
-    color: var(--text-secondary);
-    font-size: 13px;
-  }
-
-  .details {
-    summary {
-      padding: 12px 0;
-      color: var(--text-secondary);
-      cursor: pointer;
-
-      &:focus-visible {
-        outline: 2px solid var(--accent);
-      }
-    }
-
-    dd {
-      margin: 0 0 8px;
-    }
-  }
-
-  .cardActions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: auto;
-
-    button {
-      min-height: 44px;
-      flex: 1 1 auto;
     }
   }
 }
@@ -143,14 +159,25 @@
 @media (max-width: 768px) {
   .appsTable {
     --link-button-height: 48px;
-    --link-button-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    padding-bottom: calc(var(--link-button-height) + var(--link-button-bottom));
+    --reset-button-bottom: calc(
+      var(--button-bottom) + var(--link-button-height) + 8px
+    );
+    padding-bottom: calc(var(--button-bottom) + var(--link-button-height));
+
+    &:has(.resetSelection) {
+      padding-bottom: calc(var(--reset-button-bottom) + 44px);
+    }
+
+    & .resetSelection {
+      inset-block-end: var(--reset-button-bottom);
+      height: 44px;
+    }
   }
 
   .linkButton {
     position: fixed;
     inset-inline: 16px;
-    bottom: var(--link-button-bottom);
+    bottom: var(--button-bottom);
     z-index: 2;
     border-radius: 10px;
     box-shadow: 0 4px 16px rgba(37, 33, 30, 0.2);

@@ -25,7 +25,7 @@ export class DownloadsService {
 
   /**
    * Создание публичной ссылки на одно или несколько приложений.
-   * Ссылка действует 24 часа.
+   * Ссылка действует 3 часа.
    */
   async createLink(appIds: string[]) {
     const uniqueIds = [...new Set(appIds)];
@@ -48,7 +48,7 @@ export class DownloadsService {
     const orderedApps = uniqueIds.map((id) => appsById.get(id)!);
 
     const token = randomBytes(32).toString('hex');
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const expiresAt = new Date(Date.now() + 3 * 60 * 60 * 1000);
 
     const downloadLink = this.downloadLinkRepository.create({
       token,

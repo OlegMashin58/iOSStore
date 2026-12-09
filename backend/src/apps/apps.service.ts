@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
 
@@ -24,6 +28,30 @@ export class AppsService {
       order: {
         createdAt: 'DESC',
       },
+    });
+  }
+
+  async reorder(appIds: string[]): Promise<void> {
+    await this.appsRepository.manager.transaction(async (manager) => {
+      // Keep the list stable while checking and replacing its order.
+      await manager.query('LOCK TABLE apps IN SHARE ROW EXCLUSIVE MODE');
+      const apps = await manager.find(App, { select: { id: true } });
+      const existingIds = new Set(apps.map((app) => app.id));
+
+      if (
+        existingIds.size !== appIds.length ||
+        appIds.some((id) => !existingIds.has(id))
+      ) {
+        throw new ConflictException('Список приложений изменился');
+      }
+
+      await manager.query(
+        `UPDATE apps
+         SET "sortOrder" = positions.ordinal::integer
+         FROM unnest($1::uuid[]) WITH ORDINALITY AS positions(id, ordinal)
+         WHERE apps.id = positions.id`,
+        [appIds],
+      );
     });
   }
 

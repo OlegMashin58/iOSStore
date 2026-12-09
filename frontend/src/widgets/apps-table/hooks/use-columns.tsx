@@ -2,6 +2,7 @@ import { DeleteIcon, EditIcon } from '@assets/icons'
 import type { IApp } from '@entities/apps/types/apps.types'
 import { getAppIconUrl, getCategory } from '@shared/utils'
 import { type TableColumnsType } from 'antd'
+import { AppDragHandle } from '../SortableAppRow'
 
 import styles from '../appsTable.module.less'
 
@@ -12,6 +13,12 @@ interface IUseColumnsParams {
 
 export const useColumns = ({ onEdit, onDelete }: IUseColumnsParams) => {
   const columns: TableColumnsType<IApp> = [
+    {
+      key: 'reorder',
+      width: 48,
+      align: 'center',
+      render: (_, app) => <AppDragHandle name={app.name} />,
+    },
     {
       title: 'Лого',
       dataIndex: 'icon',
