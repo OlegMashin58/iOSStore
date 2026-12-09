@@ -1,10 +1,14 @@
 import { DragDropProvider, type DragEndEvent } from '@dnd-kit/react'
 import { isSortable } from '@dnd-kit/react/sortable'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Checkbox, Empty, Spin, Table, message } from 'antd'
+import {
+  useMutation,
+  useMutationState,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { Checkbox, Empty, Spin, Switch, Table, message } from 'antd'
 import { useState } from 'react'
 import { useAuth } from '@app/providers/auth/AuthProvider'
-import { appsQueryKey } from '@entities/apps/api/apps.query'
+import { adminAppsQueryKey, appsQueryKey } from '@entities/apps/api/apps.query'
 import { useTableData, useColumns } from './hooks'
 import { GenerateDownloadLinkButton } from '@features/apps/ui/generate-download-link-button/GenerateDowloadLinkButton'
 import { api } from '@shared/api/client'
@@ -21,10 +25,18 @@ import {
 
 import styles from './appsTable.module.less'
 
+interface AppVisibilityChange {
+  id: string
+  isVisible: boolean
+}
+
+const visibilityMutationKey = [...adminAppsQueryKey, 'visibility'] as const
+
 export const AppsTable = () => {
   const { user } = useAuth()
+  const isAdmin = Boolean(user?.isAdmin)
   const queryClient = useQueryClient()
-  const { apps, isLoading, isError } = useTableData()
+  const { apps, isLoading, isError } = useTableData(isAdmin)
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([])
   const [editingApp, setEditingApp] = useState<IApp | null>(null)
   const [appToDelete, setAppToDelete] = useState<IApp | null>(null)
@@ -33,8 +45,10 @@ export const AppsTable = () => {
     mutationFn: (nextApps: IApp[]) =>
       api.put('/apps/order', { appIds: nextApps.map((app) => app.id) }),
     onSuccess: (_, nextApps) => {
-      const positions = new Map(nextApps.map((app, index) => [app.id, index + 1]))
-      queryClient.setQueryData<IApp[]>(appsQueryKey, (cachedApps) =>
+      const positions = new Map(
+        nextApps.map((app, index) => [app.id, index + 1]),
+      )
+      queryClient.setQueryData<IApp[]>(adminAppsQueryKey, (cachedApps) =>
         cachedApps?.map((app) => ({
           ...app,
           sortOrder: positions.get(app.id) ?? app.sortOrder,
@@ -44,17 +58,47 @@ export const AppsTable = () => {
     onError: () => message.error('Не удалось сохранить порядок приложений'),
     onSettled: () => queryClient.invalidateQueries({ queryKey: appsQueryKey }),
   })
-  const visibleApps = reorder.isPending ? reorder.variables : apps
-  const availableIds = new Set(apps.map((app) => app.id))
-  const selectedAppIds = selectedRowKeys.filter((id) => availableIds.has(id))
+  const visibility = useMutation({
+    mutationKey: visibilityMutationKey,
+    mutationFn: ({ id, isVisible }: AppVisibilityChange) =>
+      api.patch(`/apps/${id}/visibility`, { isVisible }),
+    onSuccess: (_, { id, isVisible }) => {
+      queryClient.setQueryData<IApp[]>(adminAppsQueryKey, (cachedApps) =>
+        cachedApps?.map((app) => (app.id === id ? { ...app, isVisible } : app)),
+      )
+      return queryClient.invalidateQueries({ queryKey: appsQueryKey })
+    },
+    onError: () => message.error('Не удалось изменить видимость приложения'),
+  })
+  const pendingVisibilityIds = new Set(
+    useMutationState({
+      filters: { mutationKey: visibilityMutationKey, status: 'pending' },
+      select: ({ state }) => (state.variables as AppVisibilityChange).id,
+    }),
+  )
+  const appsById = new Map(apps.map((app) => [app.id, app]))
+  const visibleApps = reorder.isPending
+    ? reorder.variables.map((app) => appsById.get(app.id) ?? app)
+    : apps
+  const selectedAppIds = selectedRowKeys.filter((id) => appsById.has(id))
   const selectedIds = new Set(selectedAppIds)
   const selectedCount = selectedAppIds.length
-  const canReorder =
-    Boolean(user?.isAdmin) && apps.length > 1 && !reorder.isPending
+  const canReorder = isAdmin && apps.length > 1 && !reorder.isPending
+
+  const renderVisibility = (app: IApp) => (
+    <Switch
+      className={styles.visibilitySwitch}
+      checked={app.isVisible ?? true}
+      loading={pendingVisibilityIds.has(app.id)}
+      aria-label={`В каталоге: ${app.name}`}
+      onChange={(isVisible) => visibility.mutate({ id: app.id, isVisible })}
+    />
+  )
 
   const { columns } = useColumns({
     onEdit: setEditingApp,
     onDelete: setAppToDelete,
+    renderVisibility: isAdmin ? renderVisibility : undefined,
   })
 
   const handleDragEnd = ({ canceled, operation: { source } }: DragEndEvent) => {
@@ -199,6 +243,7 @@ export const AppsTable = () => {
                           />
                           {app.name}
                         </button>
+                        {isAdmin && renderVisibility(app)}
                       </SortableListRow>
                     ))}
                   </ul>

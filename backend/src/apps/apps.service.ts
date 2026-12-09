@@ -23,12 +23,24 @@ export class AppsService {
     private readonly appsRepository: Repository<App>,
   ) {}
 
-  async findAll(): Promise<App[]> {
-    return this.appsRepository.find({
-      order: {
-        createdAt: 'DESC',
-      },
-    });
+  async findAll(includeHidden = false): Promise<App[]> {
+    const query = this.appsRepository
+      .createQueryBuilder('app')
+      .orderBy('app.createdAt', 'DESC');
+
+    if (includeHidden) {
+      return query.addSelect('app.isVisible').getMany();
+    }
+
+    return query.where('app.isVisible = TRUE').getMany();
+  }
+
+  async setVisibility(id: string, isVisible: boolean): Promise<void> {
+    const result = await this.appsRepository.update(id, { isVisible });
+
+    if (!result.affected) {
+      throw new NotFoundException('Приложение не найдено');
+    }
   }
 
   async reorder(appIds: string[]): Promise<void> {

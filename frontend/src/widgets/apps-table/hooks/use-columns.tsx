@@ -2,6 +2,7 @@ import { DeleteIcon, EditIcon } from '@assets/icons'
 import type { IApp } from '@entities/apps/types/apps.types'
 import { getAppIconUrl, getCategory } from '@shared/utils'
 import { type TableColumnsType } from 'antd'
+import type { ReactNode } from 'react'
 import { AppDragHandle } from '../SortableAppRow'
 
 import styles from '../appsTable.module.less'
@@ -9,9 +10,14 @@ import styles from '../appsTable.module.less'
 interface IUseColumnsParams {
   onEdit: (app: IApp) => void
   onDelete: (app: IApp) => void
+  renderVisibility?: (app: IApp) => ReactNode
 }
 
-export const useColumns = ({ onEdit, onDelete }: IUseColumnsParams) => {
+export const useColumns = ({
+  onEdit,
+  onDelete,
+  renderVisibility,
+}: IUseColumnsParams) => {
   const columns: TableColumnsType<IApp> = [
     {
       key: 'reorder',
@@ -38,6 +44,14 @@ export const useColumns = ({ onEdit, onDelete }: IUseColumnsParams) => {
       title: 'Название',
       dataIndex: 'name',
       key: 'name',
+    },
+    {
+      title: 'В каталоге',
+      key: 'visibility',
+      align: 'center',
+      width: 110,
+      hidden: !renderVisibility,
+      render: (_, app) => renderVisibility?.(app),
     },
     {
       title: 'Категория',

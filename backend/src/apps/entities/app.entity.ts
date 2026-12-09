@@ -43,6 +43,9 @@ export class App {
   @Column({ type: 'integer', nullable: true, update: false })
   sortOrder: number | null;
 
+  @Column({ default: true, select: false })
+  isVisible: boolean;
+
   @CreateDateColumn()
   createdAt: Date;
 

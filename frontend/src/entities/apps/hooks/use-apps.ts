@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { getApps } from '../api/get-apps'
-import { appsQueryKey } from '../api'
+import { adminAppsQueryKey, appsQueryKey } from '../api/apps.query'
 
-export const useApps = () => {
+export const useApps = (includeHidden = false) => {
   return useQuery({
-    queryKey: appsQueryKey,
-    queryFn: getApps,
+    queryKey: includeHidden ? adminAppsQueryKey : appsQueryKey,
+    queryFn: () => getApps(includeHidden),
   })
 }

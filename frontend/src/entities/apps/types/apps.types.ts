@@ -10,6 +10,7 @@ export interface IApp {
   createdAt: string
   updatedAt: string
   sortOrder?: number | null
+  isVisible?: boolean
   s3Key: string
   bundleIdentifier: string
   bundleVersion: string

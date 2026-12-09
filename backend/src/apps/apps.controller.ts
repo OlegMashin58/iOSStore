@@ -7,6 +7,8 @@ import {
   MaxFileSizeValidator,
   Param,
   ParseFilePipe,
+  ParseUUIDPipe,
+  Patch,
   Post,
   Put,
   UploadedFile,
@@ -20,6 +22,7 @@ import { memoryStorage } from 'multer';
 import { AppsService } from './apps.service.js';
 import { CreateAppDto } from './dto/create-app.dto.js';
 import { ReorderAppsDto } from './dto/reorder-apps.dto.js';
+import { SetAppVisibilityDto } from './dto/set-app-visibility.dto.js';
 import { UpdateAppDto } from './dto/update-app.dto.js';
 import { IconFileValidator } from './validators/icon-file.validator.js';
 
@@ -46,6 +49,12 @@ export class AppsController {
     return this.appsService.findAll();
   }
 
+  @Get('admin')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  async findAdminApps() {
+    return this.appsService.findAll(true);
+  }
+
   @Post()
   @UseGuards(JwtAuthGuard, AdminGuard)
   @UseInterceptors(
@@ -66,6 +75,16 @@ export class AppsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async reorder(@Body() dto: ReorderAppsDto) {
     await this.appsService.reorder(dto.appIds);
+  }
+
+  @Patch(':id/visibility')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async setVisibility(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SetAppVisibilityDto,
+  ) {
+    await this.appsService.setVisibility(id, dto.isVisible);
   }
 
   @Put(':id')
