@@ -6,7 +6,7 @@ import { FeatureBanner, HeroBlock, Text } from '@shared/ui'
 import styles from './catalogPage.module.less'
 import { useMemo, useState } from 'react'
 import { FloatBar } from '@features/catalog/ui/float-bar/FloatBar'
-import { Empty, Spin } from 'antd'
+import { Empty, Input, Spin } from 'antd'
 
 const TEXT_CONSTANTS = {
   TITLE: 'Каталог приложений',
@@ -17,6 +17,7 @@ const TEXT_CONSTANTS = {
 export const CatalogPage = () => {
   const { data: apps = [], isLoading, isError } = useApps()
 
+  const [search, setSearch] = useState('')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
 
   const toggleCard = (id: string) => {
@@ -32,6 +33,14 @@ export const CatalogPage = () => {
   }
 
   const catalogApps = useMemo(() => apps.map(toCatalogApp), [apps])
+  const searchTerm = search.trim().toLowerCase()
+  const filteredApps = searchTerm
+    ? catalogApps.filter(
+        ({ name, type }) =>
+          name.toLowerCase().includes(searchTerm) ||
+          type.toLowerCase().includes(searchTerm),
+      )
+    : catalogApps
 
   const selectedApps = useMemo(
     () => catalogApps.filter((app) => selectedIds.has(app.id)),
@@ -70,8 +79,26 @@ export const CatalogPage = () => {
 
   const hasSelected = selectedApps.length > 0
 
-  const catalogList = () => {
-    return catalogApps.map((app) => (
+  const renderContent = () => {
+    if (isLoading) {
+      return <Spin />
+    }
+
+    if (isError) {
+      return (
+        <Text variant="normal" text="Не удалось загрузить каталог приложений" />
+      )
+    }
+
+    if (catalogApps.length === 0) {
+      return <Empty description="Каталог пока пуст" />
+    }
+
+    if (filteredApps.length === 0) {
+      return <Empty description="Приложения не найдены" />
+    }
+
+    return filteredApps.map((app) => (
       <CatalogCard
         key={app.id}
         icon={app.icon}
@@ -84,27 +111,6 @@ export const CatalogPage = () => {
     ))
   }
 
-  const renderContent = () => {
-    if (isLoading) {
-      return <Spin />
-    }
-
-    if (isError) {
-      return (
-        <Text
-          variant="normal"
-          text="Не удалось загрузить каталог приложений"
-        />
-      )
-    }
-
-    if (catalogApps.length === 0) {
-      return <Empty description="Каталог пока пуст" />
-    }
-
-    return catalogList()
-  }
-
   return (
     <>
       <HeroBlock
@@ -112,17 +118,36 @@ export const CatalogPage = () => {
         description={TEXT_CONSTANTS.DESCRIPTION}
       />
       <div className={styles.catalogPage}>
-        <div className={styles.catalogListContainer}>
-          {renderContent()}
+        <div className={styles.catalogContent}>
+          <Input
+            className={styles.catalogSearch}
+            type="search"
+            size="large"
+            aria-label="Поиск по каталогу"
+            placeholder="Название или категория"
+            autoComplete="off"
+            allowClear={{
+              clearIcon: (
+                <span role="img" aria-label="Очистить поиск">
+                  ×
+                </span>
+              ),
+            }}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          <div className={styles.catalogListContainer}>
+            {renderContent()}
 
-          {hasSelected && (
-            <FloatBar
-              onClick={handleOrder}
-              count={selectedApps.length}
-              selectedApps={selectedApps}
-              onRemove={handleClear}
-            />
-          )}
+            {hasSelected && (
+              <FloatBar
+                onClick={handleOrder}
+                count={selectedApps.length}
+                selectedApps={selectedApps}
+                onRemove={handleClear}
+              />
+            )}
+          </div>
         </div>
         <FeatureBanner />
       </div>

@@ -24,6 +24,34 @@
   }
 }
 
+.catalogContent {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  & .catalogSearch {
+    align-self: center;
+    width: 100%;
+    max-width: 440px;
+    border-color: var(--border);
+
+    &:hover,
+    &:focus-within {
+      border-color: var(--accent);
+    }
+
+    &:focus-within {
+      box-shadow: 0 0 0 2px var(--accent-light);
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .catalogPage {
+    padding-inline: 16px;
+  }
+}
+
 .orderBar {
   position: fixed;
   bottom: 0;
