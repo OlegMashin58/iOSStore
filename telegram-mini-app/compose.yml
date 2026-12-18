@@ -1,0 +1,23 @@
+name: iosstore-miniapp
+
+services:
+  miniapp:
+    build:
+      context: ${MINI_APP_RELEASE_DIR:-.}
+    image: iosstore-miniapp:${MINI_APP_IMAGE_TAG:-latest}
+    env_file: .env
+    restart: unless-stopped
+    volumes:
+      - miniapp-data:/app/data
+    networks:
+      proxy:
+        aliases:
+          - iosstore-miniapp
+
+networks:
+  proxy:
+    external: true
+    name: ${IOSSTORE_PROXY_NETWORK:-iosstore-web_default}
+
+volumes:
+  miniapp-data:

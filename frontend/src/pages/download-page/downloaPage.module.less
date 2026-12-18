@@ -14,13 +14,6 @@
   gap: 24px;
   box-sizing: border-box;
   width: min(100%, 440px);
-  padding: 28px;
-  border-radius: 18px;
-  background-color: var(--surface);
-  box-shadow:
-    0 2px 4px rgba(37, 33, 30, 0.02),
-    0 8px 20px rgba(37, 33, 30, 0.04),
-    0 20px 40px rgba(37, 33, 30, 0.06);
 }
 
 .multiple {
@@ -37,17 +30,11 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'identity' 'details' 'install';
   gap: 16px;
-}
-
-.appInfo + .appInfo {
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-}
-
-.multiple .appInfo {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'identity install' 'details details';
-  align-items: center;
+  padding: clamp(16px, 5vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background-color: var(--surface);
+  box-shadow: 0 6px 22px rgba(37, 33, 30, 0.06);
 }
 
 .appIdentity {
@@ -61,11 +48,13 @@
 
 .multiple .appIdentity {
   flex-direction: row;
+  gap: 16px;
   text-align: left;
 }
 
 .appIcon {
   border-radius: 22%;
+  object-fit: contain;
 }
 
 .appMeta {
@@ -76,8 +65,14 @@
   overflow-wrap: anywhere;
 }
 
-.appDetails {
+.appContent {
   grid-area: details;
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.appDetails {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 12px 4px;
@@ -105,6 +100,62 @@
     font-size: 1rem;
     font-weight: 600;
     color: var(--text-primary);
+  }
+}
+
+.descriptionTitle {
+  margin-bottom: 6px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.appDescription {
+  color: var(--text-primary);
+  line-height: 1.5;
+  overflow: auto;
+  overflow-wrap: anywhere;
+
+  > * + * {
+    margin-block-start: 0.65em;
+  }
+
+  a {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+
+  ul,
+  ol {
+    padding-inline-start: 1.4em;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  blockquote {
+    border-inline-start: 3px solid var(--border);
+    padding-inline-start: 0.75em;
+  }
+
+  pre {
+    white-space: pre-wrap;
+  }
+
+  th,
+  td {
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
   }
 }
 
@@ -174,17 +225,6 @@
 
   & li + li {
     margin-top: 10px;
-  }
-}
-
-@media (max-width: 480px) {
-  .block {
-    padding: 20px;
-  }
-
-  .multiple .appInfo {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'identity' 'details' 'install';
   }
 }
 

@@ -1,6 +1,6 @@
-import type { AppCategory } from '@entities/apps/types/apps.types'
+import type { IApp } from '@entities/apps/types/apps.types'
 
-export const getCategory = (category: AppCategory): string => {
+const getLegacyCategory = (category: IApp['category']): string => {
   switch (category) {
     case 'finances':
       return 'Финансы'
@@ -16,3 +16,11 @@ export const getCategory = (category: AppCategory): string => {
       return ''
   }
 }
+
+export const getCategory = ({
+  categories,
+  category,
+}: Pick<IApp, 'categories' | 'category'>) =>
+  categories?.length
+    ? categories.map(({ name }) => name).join(', ')
+    : getLegacyCategory(category)

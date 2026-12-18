@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/react/sortable'
 import { createContext, useContext, useId } from 'react'
-import type { ComponentProps, MouseEventHandler, ReactNode } from 'react'
+import type { ComponentProps } from 'react'
 
 import styles from './appsTable.module.less'
 
@@ -50,39 +50,6 @@ export const SortableTableRow = ({
       <tr {...props} ref={ref} data-row-key={id}>
         {children}
       </tr>
-    </DragHandleContext.Provider>
-  )
-}
-
-interface SortableListRowProps {
-  id: string
-  index: number
-  disabled: boolean
-  name: string
-  children: ReactNode
-  onClick: MouseEventHandler<HTMLLIElement>
-}
-
-export const SortableListRow = ({
-  id,
-  index,
-  disabled,
-  name,
-  children,
-  onClick,
-}: SortableListRowProps) => {
-  const { ref, handleRef } = useSortable({ id, index, disabled })
-
-  return (
-    <DragHandleContext.Provider value={{ handleRef, disabled }}>
-      <li
-        ref={ref}
-        className={`${styles.appRow} ${disabled ? styles.selectableRow : styles.draggableRow}`}
-        onClick={onClick}
-      >
-        <AppDragHandle name={name} />
-        {children}
-      </li>
     </DragHandleContext.Provider>
   )
 }

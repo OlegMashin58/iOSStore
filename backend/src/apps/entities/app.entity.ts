@@ -2,11 +2,14 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinTable,
+  ManyToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { AppCategory } from './app-category.entity.js';
 
-export enum AppCategory {
+export enum LegacyAppCategory {
   SOCIAL = 'social',
   FINANCES = 'finances',
   UTILITIES = 'utilities',
@@ -22,17 +25,31 @@ export class App {
   @Column()
   name: string;
 
+  @Column({ type: 'varchar', length: 160, nullable: true })
+  alternateName: string | null;
+
+  @Column({ type: 'text', nullable: true, select: false })
+  descriptionMarkdown: string | null;
+
   @Column()
   icon: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  secondaryIcon: string | null;
 
   @Column({ type: 'varchar', nullable: true })
   s3Key: string | null;
 
   @Column({
     type: 'enum',
-    enum: AppCategory,
+    enum: LegacyAppCategory,
+    nullable: true,
   })
-  category: AppCategory;
+  category: LegacyAppCategory | null;
+
+  @ManyToMany(() => AppCategory, { onDelete: 'CASCADE' })
+  @JoinTable({ name: 'app_category_assignments' })
+  categories: AppCategory[];
 
   @Column({
     type: 'varchar',

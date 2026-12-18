@@ -14,7 +14,9 @@ export const getAppFormData = (app: ICreateApp) => {
   const formData = new FormData()
 
   appendTextField(formData, 'name', app.name)
-  appendTextField(formData, 'category', app.category)
+  appendTextField(formData, 'alternateName', app.alternateName)
+  appendTextField(formData, 'descriptionMarkdown', app.descriptionMarkdown)
+  appendTextField(formData, 'categoryIds', app.categoryIds?.join(','))
   appendTextField(formData, 'price', app.price)
 
   appendTextField(formData, 's3Key', app.s3Key)
@@ -23,12 +25,13 @@ export const getAppFormData = (app: ICreateApp) => {
   appendTextField(formData, 'appVersion', app.appVersion)
   appendTextField(formData, 'minimumIosVersion', app.minimumIosVersion)
 
-  if (app.icon) {
-    const file = app.icon[0]?.originFileObj
+  const icon = app.icon?.[0]?.originFileObj
+  if (icon) formData.append('icon', icon)
 
-    if (file) {
-      formData.append('icon', file)
-    }
+  const secondaryIcon = app.secondaryIcon?.[0]?.originFileObj
+  if (secondaryIcon) formData.append('secondaryIcon', secondaryIcon)
+  if (app.secondaryIcon?.length === 0) {
+    formData.append('removeSecondaryIcon', 'true')
   }
 
   return formData

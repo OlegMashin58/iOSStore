@@ -1,4 +1,5 @@
 import { useApps } from '@entities/apps/hooks'
+import { FilterOutlined, SearchOutlined } from '@ant-design/icons'
 import { CatalogCard } from '@features/catalog/ui/catalog-card/CatalogCard'
 import { toCatalogApp } from '@features/catalog/utils'
 import { FeatureBanner, HeroBlock, Text } from '@shared/ui'
@@ -18,6 +19,7 @@ export const CatalogPage = () => {
   const { data: apps = [], isLoading, isError } = useApps()
 
   const [search, setSearch] = useState('')
+  const [categoryIds, setCategoryIds] = useState<string[]>([])
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
 
   const toggleCard = (id: string) => {
@@ -33,14 +35,28 @@ export const CatalogPage = () => {
   }
 
   const catalogApps = useMemo(() => apps.map(toCatalogApp), [apps])
+  const categories = new Map(
+    catalogApps
+      .flatMap((app) => app.categories ?? [])
+      .map(({ id, name }) => [id, name]),
+  )
+  const categoryOptions = [...categories]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'ru'))
+  const activeCategoryIds = categoryIds.filter((id) => categories.has(id))
+  const toggleCategory = (id: string) => {
+    setCategoryIds((ids) =>
+      ids.includes(id) ? ids.filter((entry) => entry !== id) : [...ids, id],
+    )
+  }
   const searchTerm = search.trim().toLowerCase()
-  const filteredApps = searchTerm
-    ? catalogApps.filter(
-        ({ name, type }) =>
-          name.toLowerCase().includes(searchTerm) ||
-          type.toLowerCase().includes(searchTerm),
-      )
-    : catalogApps
+  const filteredApps = catalogApps.filter(
+    ({ name, type, categories }) =>
+      (name.toLowerCase().includes(searchTerm) ||
+        type.toLowerCase().includes(searchTerm)) &&
+      (!activeCategoryIds.length ||
+        categories?.some(({ id }) => activeCategoryIds.includes(id))),
+  )
 
   const selectedApps = useMemo(
     () => catalogApps.filter((app) => selectedIds.has(app.id)),
@@ -102,6 +118,7 @@ export const CatalogPage = () => {
       <CatalogCard
         key={app.id}
         icon={app.icon}
+        secondaryIcon={app.secondaryIcon}
         name={app.name}
         id={app.id}
         type={app.type}
@@ -119,23 +136,62 @@ export const CatalogPage = () => {
       />
       <div className={styles.catalogPage}>
         <div className={styles.catalogContent}>
-          <Input
-            className={styles.catalogSearch}
-            type="search"
-            size="large"
-            aria-label="Поиск по каталогу"
-            placeholder="Название или категория"
-            autoComplete="off"
-            allowClear={{
-              clearIcon: (
-                <span role="img" aria-label="Очистить поиск">
-                  ×
-                </span>
-              ),
-            }}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
+          <div
+            className={styles.catalogControls}
+            role="search"
+            aria-label="Поиск и фильтры каталога"
+          >
+            <Input
+              className={styles.catalogSearch}
+              type="search"
+              size="large"
+              prefix={
+                <SearchOutlined
+                  className={styles.searchIcon}
+                  aria-hidden="true"
+                />
+              }
+              aria-label="Поиск по каталогу"
+              placeholder="Найти приложение"
+              autoComplete="off"
+              allowClear
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            {categoryOptions.length > 0 && (
+              <div
+                className={styles.categoryFilters}
+                role="group"
+                aria-label="Категории"
+              >
+                <div className={styles.filterLabel} aria-hidden="true">
+                  <FilterOutlined />
+                  Категории
+                </div>
+                <div className={styles.categoryOptions}>
+                  <button
+                    className={styles.categoryButton}
+                    type="button"
+                    aria-pressed={activeCategoryIds.length === 0}
+                    onClick={() => setCategoryIds([])}
+                  >
+                    Все
+                  </button>
+                  {categoryOptions.map(({ value, label }) => (
+                    <button
+                      className={styles.categoryButton}
+                      key={value}
+                      type="button"
+                      aria-pressed={activeCategoryIds.includes(value)}
+                      onClick={() => toggleCategory(value)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
           <div className={styles.catalogListContainer}>
             {renderContent()}
 

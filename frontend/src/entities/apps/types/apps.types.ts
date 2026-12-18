@@ -1,11 +1,20 @@
-export type AppCategory =
+export type LegacyAppCategory =
   'social' | 'finances' | 'utilities' | 'purchases' | 'media'
+
+export interface AppCategory {
+  id: string
+  name: string
+}
 
 export interface IApp {
   id: string
   name: string
+  alternateName?: string | null
+  descriptionMarkdown?: string | null
   icon: string
-  category: AppCategory
+  secondaryIcon?: string | null
+  category: LegacyAppCategory | null
+  categories?: AppCategory[]
   price: number
   createdAt: string
   updatedAt: string

@@ -39,7 +39,19 @@ export const CreateAppModal = ({
 
     form.setFieldsValue({
       name: app.name,
-      category: app.category,
+      alternateName: app.alternateName ?? '',
+      descriptionMarkdown: app.descriptionMarkdown ?? '',
+      categoryIds: app.categories?.map(({ id }) => id) ?? [],
+      secondaryIcon: app.secondaryIcon
+        ? [
+            {
+              uid: 'secondary-icon',
+              name: 'Дополнительное фото',
+              status: 'done',
+              url: getAppIconUrl(app.secondaryIcon),
+            },
+          ]
+        : undefined,
       price: app.price,
       s3Key: app.s3Key ?? '',
       bundleIdentifier: app.bundleIdentifier ?? '',
@@ -64,6 +76,8 @@ export const CreateAppModal = ({
 
   const normalize = (values: ICreateApp): ICreateApp => ({
     ...values,
+    name: values.name.trim(),
+    alternateName: values.alternateName?.trim() ?? '',
     s3Key: values.s3Key?.trim() ?? '',
     bundleIdentifier: values.bundleIdentifier?.trim() ?? '',
     bundleVersion: values.bundleVersion?.trim() ?? '',
@@ -113,6 +127,7 @@ export const CreateAppModal = ({
       title={isEdit ? 'Редактировать приложение' : 'Создать приложение'}
     >
       <CreateAppForm
+        open={open}
         form={form}
         onFinish={handleCreate}
         loading={isPending}

@@ -5,7 +5,7 @@ import {
   useMutationState,
   useQueryClient,
 } from '@tanstack/react-query'
-import { Checkbox, Empty, Spin, Switch, Table, message } from 'antd'
+import { Checkbox, Empty, Input, Spin, Switch, Table, message } from 'antd'
 import { useRef, useState, type MouseEvent } from 'react'
 import { useAuth } from '@app/providers/auth/AuthProvider'
 import { adminAppsQueryKey, appsQueryKey } from '@entities/apps/api/apps.query'
@@ -16,12 +16,11 @@ import { Button, ConfirmationModal, Text } from '@shared/ui'
 import { CreateAppModal } from '@widgets/create-app-modal/CreateAppModal'
 import { useDeleteApp } from '@features/apps/hooks'
 import type { IApp } from '@entities/apps/types/apps.types'
-import { getAppIconUrl } from '@shared/utils'
-import {
-  SortableListRow,
-  SortableTableRow,
-  type SortableTableRowProps,
-} from './SortableAppRow'
+import { AppIcon } from '@entities/apps/ui/app-icon/AppIcon'
+import { getAppName } from '@entities/apps/utils/app-name'
+import { getAppIconUrl, getCategory } from '@shared/utils'
+import { DeleteIcon, EditIcon } from '@assets/icons'
+import { SortableTableRow, type SortableTableRowProps } from './SortableAppRow'
 import { appRowSensors, isAppRowControl } from './row-interaction'
 
 import styles from './appsTable.module.less'
@@ -39,6 +38,7 @@ export const AppsTable = () => {
   const queryClient = useQueryClient()
   const { apps, isLoading, isError } = useTableData(isAdmin)
   const pointerDragged = useRef(false)
+  const [search, setSearch] = useState('')
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([])
   const [editingApp, setEditingApp] = useState<IApp | null>(null)
   const [appToDelete, setAppToDelete] = useState<IApp | null>(null)
@@ -79,13 +79,37 @@ export const AppsTable = () => {
     }),
   )
   const appsById = new Map(apps.map((app) => [app.id, app]))
-  const visibleApps = reorder.isPending
+  const orderedApps = reorder.isPending
     ? reorder.variables.map((app) => appsById.get(app.id) ?? app)
     : apps
+  const searchTerm = search.trim().toLowerCase()
+  const visibleApps = searchTerm
+    ? orderedApps.filter((app) =>
+        [getAppName(app), getCategory(app), app.bundleIdentifier].some(
+          (value) => value?.toLowerCase().includes(searchTerm),
+        ),
+      )
+    : orderedApps
+  const visibleIds = new Set(visibleApps.map((app) => app.id))
   const selectedAppIds = selectedRowKeys.filter((id) => appsById.has(id))
   const selectedIds = new Set(selectedAppIds)
   const selectedCount = selectedAppIds.length
-  const canReorder = isAdmin && apps.length > 1 && !reorder.isPending
+  const visibleSelectedCount = selectedAppIds.filter((id) =>
+    visibleIds.has(id),
+  ).length
+  const canReorder = isAdmin && visibleApps.length > 1 && !reorder.isPending
+  const emptyText = isError
+    ? 'Не удалось загрузить приложения'
+    : searchTerm
+      ? 'Приложения не найдены'
+      : 'Нет приложений'
+
+  const setVisibleSelection = (ids: string[]) => {
+    setSelectedRowKeys((keys) => [
+      ...keys.filter((id) => !visibleIds.has(id)),
+      ...ids,
+    ])
+  }
 
   const renderVisibility = (app: IApp) => (
     <Switch
@@ -123,14 +147,19 @@ export const AppsTable = () => {
     }
 
     const { initialIndex, index } = source
-    if (initialIndex === index || apps[initialIndex]?.id !== source.id) {
+    if (initialIndex === index || visibleApps[initialIndex]?.id !== source.id) {
       return
     }
 
-    const nextApps = [...apps]
-    const [movedApp] = nextApps.splice(initialIndex, 1)
-    nextApps.splice(index, 0, movedApp)
-    reorder.mutate(nextApps)
+    const reordered = [...visibleApps]
+    const [movedApp] = reordered.splice(initialIndex, 1)
+    reordered.splice(index, 0, movedApp)
+    let visibleIndex = 0
+    reorder.mutate(
+      apps.map((app) =>
+        visibleIds.has(app.id) ? reordered[visibleIndex++] : app,
+      ),
+    )
   }
 
   const dragHandlers = {
@@ -179,6 +208,18 @@ export const AppsTable = () => {
         </div>
       </div>
 
+      <Input
+        className={styles.search}
+        type="search"
+        size="large"
+        aria-label="Поиск приложений"
+        placeholder="Название, категория или Bundle ID"
+        autoComplete="off"
+        allowClear
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
+
       {selectedCount > 0 && (
         <Button
           className={styles.resetSelection}
@@ -208,15 +249,13 @@ export const AppsTable = () => {
               pagination={false}
               bordered
               loading={isLoading}
-              locale={{
-                emptyText: isError
-                  ? 'Не удалось загрузить приложения'
-                  : 'Нет приложений',
-              }}
+              locale={{ emptyText }}
               tableLayout="auto"
               rowSelection={{
-                selectedRowKeys: selectedAppIds,
-                onChange: (keys) => setSelectedRowKeys(keys.map(String)),
+                selectedRowKeys: selectedAppIds.filter((id) =>
+                  visibleIds.has(id),
+                ),
+                onChange: (keys) => setVisibleSelection(keys.map(String)),
               }}
             />
           </DragDropProvider>
@@ -224,59 +263,73 @@ export const AppsTable = () => {
 
         <div className={styles.mobileList}>
           <Spin spinning={isLoading}>
-            {!isLoading && apps.length === 0 && (
-              <Empty
-                description={
-                  isError ? 'Не удалось загрузить приложения' : 'Нет приложений'
-                }
-              />
+            {!isLoading && visibleApps.length === 0 && (
+              <Empty description={emptyText} />
             )}
-            {apps.length > 0 && (
+            {visibleApps.length > 0 && (
               <>
                 <Checkbox
                   className={styles.selectAll}
-                  checked={selectedCount === apps.length}
+                  checked={visibleSelectedCount === visibleApps.length}
                   indeterminate={
-                    selectedCount > 0 && selectedCount < apps.length
+                    visibleSelectedCount > 0 &&
+                    visibleSelectedCount < visibleApps.length
                   }
                   onChange={({ target: { checked } }) =>
-                    setSelectedRowKeys(checked ? apps.map((app) => app.id) : [])
+                    setVisibleSelection(checked ? [...visibleIds] : [])
                   }
                 >
                   Выбрать все
                 </Checkbox>
-                <DragDropProvider {...dragHandlers}>
-                  <ul className={styles.appList}>
-                    {visibleApps.map((app, index) => (
-                      <SortableListRow
-                        key={app.id}
-                        id={app.id}
-                        index={index}
-                        name={app.name}
-                        disabled={!canReorder}
-                        onClick={(event) => handleRowClick(event, app.id)}
+                <ul className={styles.appList}>
+                  {visibleApps.map((app) => (
+                    <li
+                      key={app.id}
+                      className={`${styles.appRow} ${styles.selectableRow}`}
+                      onClick={(event) => handleRowClick(event, app.id)}
+                    >
+                      <button
+                        type="button"
+                        className={styles.appSelection}
+                        data-app-row-select="true"
+                        aria-pressed={selectedIds.has(app.id)}
                       >
-                        <button
-                          type="button"
-                          className={styles.appSelection}
-                          data-app-row-select="true"
-                          aria-pressed={selectedIds.has(app.id)}
-                        >
-                          <img
-                            src={getAppIconUrl(app.icon)}
-                            alt=""
-                            width={28}
-                            height={28}
-                            draggable={false}
-                            className={styles.appIcon}
-                          />
-                          {app.name}
-                        </button>
-                        {isAdmin && renderVisibility(app)}
-                      </SortableListRow>
-                    ))}
-                  </ul>
-                </DragDropProvider>
+                        <AppIcon
+                          icon={getAppIconUrl(app.icon)}
+                          secondaryIcon={
+                            app.secondaryIcon
+                              ? getAppIconUrl(app.secondaryIcon)
+                              : undefined
+                          }
+                          size={28}
+                          className={styles.appIcon}
+                        />
+                        {getAppName(app)}
+                      </button>
+                      {isAdmin && (
+                        <div className={styles.mobileActions}>
+                          {renderVisibility(app)}
+                          <button
+                            type="button"
+                            className={styles.actionButton}
+                            aria-label={`Редактировать ${getAppName(app)}`}
+                            onClick={() => setEditingApp(app)}
+                          >
+                            <EditIcon />
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.actionButton}
+                            aria-label={`Удалить ${getAppName(app)}`}
+                            onClick={() => setAppToDelete(app)}
+                          >
+                            <DeleteIcon />
+                          </button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </>
             )}
           </Spin>

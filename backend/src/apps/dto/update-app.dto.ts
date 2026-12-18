@@ -1,15 +1,23 @@
-import { IsEnum, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import {
+  IsIn,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
 
-import { AppCategory } from '../entities/app.entity.js';
+import { AppDetailsDto } from './app-details.dto.js';
 
-export class UpdateAppDto {
-  @IsOptional()
+export class UpdateAppDto extends AppDetailsDto {
+  @ValidateIf((_, value) => value !== undefined)
   @IsString()
+  @Matches(/\S/)
   name?: string;
 
   @IsOptional()
-  @IsEnum(AppCategory)
-  category?: AppCategory;
+  @IsIn(['true'])
+  removeSecondaryIcon?: 'true';
 
   @IsOptional()
   @IsString()

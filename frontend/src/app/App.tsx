@@ -15,6 +15,7 @@ import './styles/global.less'
 import { RequireAuth } from './providers/auth/RequireAuth'
 import { AccountLayout, MainLayout } from './layouts'
 import { Seo } from '@shared/seo'
+import { AdminSettingsPage } from '../pages/admin-settings-page/AdminSettingsPage'
 
 export const App = () => {
   return (
@@ -32,6 +33,7 @@ export const App = () => {
             <Route index element={<Navigate to="profile" replace />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="apps" element={<AdminAppsPage />} />
+            <Route path="settings" element={<AdminSettingsPage />} />
           </Route>
         </Route>
 

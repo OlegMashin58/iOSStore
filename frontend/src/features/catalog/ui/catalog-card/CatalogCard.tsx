@@ -1,5 +1,6 @@
 import { Text } from '@shared/ui'
 import { SuccessIcon } from '@assets/icons'
+import { AppIcon } from '@entities/apps/ui/app-icon/AppIcon'
 
 import styles from './catalogCard.module.less'
 import classNames from 'classnames'
@@ -7,6 +8,7 @@ import classNames from 'classnames'
 interface ICatalogCardProps {
   id: string
   icon: string
+  secondaryIcon?: string
   name: string
   type: string
   selected: boolean
@@ -16,6 +18,7 @@ interface ICatalogCardProps {
 export const CatalogCard = ({
   id,
   icon,
+  secondaryIcon,
   name,
   type,
   selected,
@@ -29,10 +32,15 @@ export const CatalogCard = ({
       id={id}
       // onClick={() => onToggle(id)}
     >
-      <img src={icon} className={styles.logoIcon} />
+      <AppIcon
+        icon={icon}
+        secondaryIcon={secondaryIcon}
+        size={70}
+        className={styles.logoIcon}
+      />
       <div className={styles.textContainer}>
         <Text variant="head" text={name} />
-        <Text variant="small" text={type} />
+        {type && <Text variant="small" text={type} />}
       </div>
 
       {selected && <SuccessIcon className={styles.selectedIcon} />}

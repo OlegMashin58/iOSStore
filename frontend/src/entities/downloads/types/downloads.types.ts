@@ -1,6 +1,16 @@
 import type { IApp } from '@entities/apps/types/apps.types'
 
-export type IDownloadApp = Pick<IApp, 'id' | 'name' | 'icon' | 'category'> & {
+export type IDownloadApp = Pick<
+  IApp,
+  | 'id'
+  | 'name'
+  | 'alternateName'
+  | 'descriptionMarkdown'
+  | 'icon'
+  | 'secondaryIcon'
+  | 'category'
+  | 'categories'
+> & {
   version: string | null
   minimumIosVersion: string | null
   sizeBytes: number | null

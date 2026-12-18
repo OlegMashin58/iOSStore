@@ -1,5 +1,7 @@
 import { DeleteIcon, EditIcon } from '@assets/icons'
 import type { IApp } from '@entities/apps/types/apps.types'
+import { AppIcon } from '@entities/apps/ui/app-icon/AppIcon'
+import { getAppName } from '@entities/apps/utils/app-name'
 import { getAppIconUrl, getCategory } from '@shared/utils'
 import { type TableColumnsType } from 'antd'
 import type { ReactNode } from 'react'
@@ -30,12 +32,12 @@ export const useColumns = ({
       dataIndex: 'icon',
       key: 'icon',
       render: (_, app) => (
-        <img
-          src={getAppIconUrl(app.icon)}
-          alt={app.name}
-          width={32}
-          height={32}
-          draggable={false}
+        <AppIcon
+          icon={getAppIconUrl(app.icon)}
+          secondaryIcon={
+            app.secondaryIcon ? getAppIconUrl(app.secondaryIcon) : undefined
+          }
+          size={32}
           className={styles.appIcon}
         />
       ),
@@ -45,6 +47,7 @@ export const useColumns = ({
       title: 'Название',
       dataIndex: 'name',
       key: 'name',
+      render: (_, app) => getAppName(app),
     },
     {
       title: 'В каталоге',
@@ -55,10 +58,9 @@ export const useColumns = ({
       render: (_, app) => renderVisibility?.(app),
     },
     {
-      title: 'Категория',
-      dataIndex: 'category',
-      key: 'category',
-      render: (_, app) => getCategory(app.category),
+      title: 'Категории',
+      key: 'categories',
+      render: (_, app) => getCategory(app) || '—',
       width: 150,
     },
     {

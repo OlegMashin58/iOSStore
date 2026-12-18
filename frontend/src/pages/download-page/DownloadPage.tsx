@@ -1,7 +1,10 @@
-import { Image, QRCode, Spin } from 'antd'
+import { QRCode, Spin } from 'antd'
+import { lazy, Suspense } from 'react'
 import { useParams } from 'react-router-dom'
 import { DownloadIcon, TimerIcon } from '@assets/icons'
 import { useDownloadInfo } from '@entities/downloads/hooks/use-download-info'
+import { AppIcon } from '@entities/apps/ui/app-icon/AppIcon'
+import { getAppName } from '@entities/apps/utils/app-name'
 import { Button, Text } from '@shared/ui'
 import { formatDuration, getAppIconUrl, getCategory } from '@shared/utils'
 import { useCountdown } from '@shared/hooks/use-countdown'
@@ -13,6 +16,8 @@ const sizeFormatter = new Intl.NumberFormat('ru-RU', {
   unit: 'megabyte',
   maximumFractionDigits: 1,
 })
+
+const AppDownloadDescription = lazy(() => import('./AppDownloadDescription'))
 
 export const DownloadPage = () => {
   const { token = '' } = useParams()
@@ -48,7 +53,7 @@ export const DownloadPage = () => {
       `itms-services://?action=download-manifest&url=` +
       encodeURIComponent(manifestUrl.href)
 
-    window.location.href = installUrl
+    window.location.assign(installUrl)
   }
 
   const timer = `Ссылка будет действительна еще ${formatDuration(timeLeftMs)}`
@@ -65,53 +70,64 @@ export const DownloadPage = () => {
           {data.apps.map((app) => (
             <article className={styles.appInfo} key={app.id}>
               <div className={styles.appIdentity}>
-                <Image
-                  src={getAppIconUrl(app.icon)}
-                  alt=""
-                  preview={false}
-                  width={isMultiple ? 56 : 88}
-                  height={isMultiple ? 56 : 88}
+                <AppIcon
+                  icon={getAppIconUrl(app.icon)}
+                  secondaryIcon={
+                    app.secondaryIcon
+                      ? getAppIconUrl(app.secondaryIcon)
+                      : undefined
+                  }
+                  size={isMultiple ? 56 : 88}
                   className={styles.appIcon}
                 />
                 <div className={styles.appMeta}>
                   <Text
                     as={isMultiple ? 'h2' : 'h1'}
                     variant="title"
-                    text={app.name}
+                    text={getAppName(app)}
                   />
-                  <Text variant="subtitle" text={getCategory(app.category)} />
+                  <Text variant="subtitle" text={getCategory(app)} />
                 </div>
               </div>
 
-              <dl className={styles.appDetails}>
-                <div>
-                  <dt>Версия</dt>
-                  <dd>{app.version || 'Нет данных'}</dd>
-                </div>
-                <div>
-                  <dt>Требуется iOS</dt>
-                  <dd>
-                    {app.minimumIosVersion
-                      ? `${app.minimumIosVersion} и новее`
-                      : 'Нет данных'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Размер</dt>
-                  <dd>
-                    {app.sizeBytes == null
-                      ? 'Нет данных'
-                      : sizeFormatter.format(app.sizeBytes / 1_000_000)}
-                  </dd>
-                </div>
-              </dl>
+              <div className={styles.appContent}>
+                <dl className={styles.appDetails}>
+                  <div>
+                    <dt>Версия</dt>
+                    <dd>{app.version || 'Нет данных'}</dd>
+                  </div>
+                  <div>
+                    <dt>Требуется iOS</dt>
+                    <dd>
+                      {app.minimumIosVersion
+                        ? `${app.minimumIosVersion} и новее`
+                        : 'Нет данных'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Размер</dt>
+                    <dd>
+                      {app.sizeBytes == null
+                        ? 'Нет данных'
+                        : sizeFormatter.format(app.sizeBytes / 1_000_000)}
+                    </dd>
+                  </div>
+                </dl>
+                {app.descriptionMarkdown && (
+                  <Suspense fallback={null}>
+                    <AppDownloadDescription
+                      markdown={app.descriptionMarkdown}
+                    />
+                  </Suspense>
+                )}
+              </div>
 
               <Button
                 className={styles.installButton}
                 view="primary"
                 onClick={() => handleInstall(app.id)}
                 icon={<DownloadIcon stroke="#fff" />}
-                aria-label={`Установить ${app.name}`}
+                aria-label={`Установить ${getAppName(app)}`}
               >
                 Установить
               </Button>
@@ -126,7 +142,10 @@ export const DownloadPage = () => {
           помогло или вышла ошибка — напишите мне.
         </p>
 
-        <section className={styles.qrSection} aria-labelledby="install-qr-title">
+        <section
+          className={styles.qrSection}
+          aria-labelledby="install-qr-title"
+        >
           <QRCode
             value={window.location.href}
             size={128}
@@ -151,7 +170,10 @@ export const DownloadPage = () => {
           <Text text={timer} variant="small" />
         </div>
 
-        <section className={styles.nextSteps} aria-labelledby="next-steps-title">
+        <section
+          className={styles.nextSteps}
+          aria-labelledby="next-steps-title"
+        >
           <h2 id="next-steps-title">Что дальше</h2>
           <ol>
             <li>
@@ -165,8 +187,8 @@ export const DownloadPage = () => {
             </li>
             <li>
               <strong>Активируйте приложение.</strong> Я пришлю временный Apple
-              ID. Войдите в него только в разделе «Контент и покупки». Из
-              iCloud выходить не нужно.
+              ID. Войдите в него только в разделе «Контент и покупки». Из iCloud
+              выходить не нужно.
             </li>
             <li>
               <strong>Проверьте и верните свой Apple ID</strong> в том же

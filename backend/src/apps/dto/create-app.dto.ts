@@ -1,13 +1,11 @@
-import { IsEnum, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
-import { AppCategory } from '../entities/app.entity.js';
+import { AppDetailsDto } from './app-details.dto.js';
 
-export class CreateAppDto {
+export class CreateAppDto extends AppDetailsDto {
   @IsString()
+  @Matches(/\S/)
   name: string;
-
-  @IsEnum(AppCategory)
-  category: AppCategory;
 
   @IsString()
   price: string;

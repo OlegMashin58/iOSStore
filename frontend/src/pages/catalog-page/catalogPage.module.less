@@ -28,27 +28,112 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+.catalogControls {
+  display: grid;
+  gap: 14px;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 6px 24px rgba(37, 33, 30, 0.045);
 
   & .catalogSearch {
-    align-self: center;
     width: 100%;
-    max-width: 440px;
+    min-height: 48px;
+    padding-inline: 14px;
+    gap: 8px;
     border-color: var(--border);
+    border-radius: 12px;
+    background: var(--background);
 
     &:hover,
     &:focus-within {
       border-color: var(--accent);
+      background: var(--surface);
     }
 
     &:focus-within {
       box-shadow: 0 0 0 2px var(--accent-light);
     }
+
+    input::-webkit-search-cancel-button {
+      appearance: none;
+    }
+  }
+}
+
+.searchIcon {
+  color: var(--accent-hover);
+  font-size: 19px;
+}
+
+.categoryFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.filterLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.categoryOptions {
+  display: flex;
+  flex: 1 1 240px;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.categoryButton {
+  max-width: 100%;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    background: var(--background);
+    border-color: var(--border-hover);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+    color: var(--white);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
 @media (max-width: 768px) {
   .catalogPage {
     padding-inline: 16px;
+  }
+
+  .filterLabel {
+    min-height: 24px;
   }
 }
 

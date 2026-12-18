@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -6,13 +7,14 @@ import {
 
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { Repository } from 'typeorm';
+import { EntityManager, QueryFailedError, Repository } from 'typeorm';
 
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 import { App } from './entities/app.entity.js';
+import { AppCategory } from './entities/app-category.entity.js';
 import { CreateAppDto } from './dto/create-app.dto.js';
 import { UpdateAppDto } from './dto/update-app.dto.js';
 
@@ -21,18 +23,57 @@ export class AppsService {
   constructor(
     @InjectRepository(App)
     private readonly appsRepository: Repository<App>,
+    @InjectRepository(AppCategory)
+    private readonly categoriesRepository: Repository<AppCategory>,
   ) {}
 
   async findAll(includeHidden = false): Promise<App[]> {
     const query = this.appsRepository
       .createQueryBuilder('app')
-      .orderBy('app.createdAt', 'DESC');
+      .leftJoinAndSelect('app.categories', 'category')
+      .orderBy('app.sortOrder', 'ASC', 'NULLS FIRST')
+      .addOrderBy('app.createdAt', 'DESC')
+      .addOrderBy('app.id', 'ASC')
+      .addOrderBy('category.name', 'ASC');
 
     if (includeHidden) {
-      return query.addSelect('app.isVisible').getMany();
+      return query
+        .addSelect(['app.isVisible', 'app.descriptionMarkdown'])
+        .getMany();
     }
 
     return query.where('app.isVisible = TRUE').getMany();
+  }
+
+  findCategories() {
+    return this.categoriesRepository.find({ order: { name: 'ASC' } });
+  }
+
+  async createCategory(name: string) {
+    const category = this.categoriesRepository.create({
+      name,
+      normalizedName: name.toLowerCase(),
+    });
+
+    try {
+      const { id } = await this.categoriesRepository.save(category);
+      return { id, name };
+    } catch (error) {
+      if (
+        error instanceof QueryFailedError &&
+        error.driverError.code === '23505'
+      ) {
+        throw new ConflictException('Категория с таким названием уже есть');
+      }
+      throw error;
+    }
+  }
+
+  async removeCategory(id: string) {
+    const result = await this.categoriesRepository.delete(id);
+    if (!result.affected) {
+      throw new NotFoundException('Категория не найдена');
+    }
   }
 
   async setVisibility(id: string, isVisible: boolean): Promise<void> {
@@ -67,56 +108,150 @@ export class AppsService {
     });
   }
 
-  async create(dto: CreateAppDto, icon: Express.Multer.File): Promise<App> {
-    const iconPath = await this.saveIcon(icon);
+  async create(
+    {
+      categoryIds,
+      alternateName,
+      descriptionMarkdown,
+      ...details
+    }: CreateAppDto,
+    icon: Express.Multer.File,
+    secondaryIcon?: Express.Multer.File,
+  ): Promise<App> {
+    const newFiles: string[] = [];
 
-    const app = this.appsRepository.create({
-      ...dto,
-      icon: iconPath,
-    });
+    return this.appsRepository.manager
+      .transaction(async (manager) => {
+        const categories = await this.getCategories(manager, categoryIds ?? []);
+        const app = manager.create(App, {
+          ...details,
+          categories,
+          category: categories.length ? null : (details.category ?? null),
+          name: details.name.trim(),
+          alternateName: alternateName?.trim() || null,
+          descriptionMarkdown: descriptionMarkdown?.trim()
+            ? descriptionMarkdown
+            : null,
+          icon: await this.saveIcon(icon, newFiles),
+          secondaryIcon: secondaryIcon
+            ? await this.saveIcon(secondaryIcon, newFiles, true)
+            : null,
+        });
 
-    return this.appsRepository.save(app);
+        return manager.save(app);
+      })
+      .catch(async (error: unknown) => {
+        await Promise.all(newFiles.map((file) => this.removeIconFile(file)));
+        throw error;
+      });
   }
 
   async update(
     id: string,
-    dto: UpdateAppDto,
+    {
+      categoryIds,
+      alternateName,
+      descriptionMarkdown,
+      removeSecondaryIcon,
+      ...details
+    }: UpdateAppDto,
     icon?: Express.Multer.File,
+    secondaryIcon?: Express.Multer.File,
   ): Promise<App> {
-    const app = await this.appsRepository.findOne({
-      where: { id },
-    });
+    const newFiles: string[] = [];
+    const oldFiles: (string | null)[] = [];
+    const updatedApp = await this.appsRepository.manager
+      .transaction(async (manager) => {
+        const app = await this.findForUpdate(manager, id);
 
-    if (!app) {
-      throw new NotFoundException('Приложение не найдено');
-    }
+        const suppliedDetails = Object.fromEntries(
+          Object.entries(details).filter(([, value]) => value !== undefined),
+        );
+        Object.assign(app, suppliedDetails);
+        if (details.name !== undefined) {
+          app.name = details.name.trim();
+        }
+        if (alternateName !== undefined) {
+          app.alternateName = alternateName?.trim() || null;
+        }
+        if (descriptionMarkdown !== undefined) {
+          app.descriptionMarkdown = descriptionMarkdown?.trim()
+            ? descriptionMarkdown
+            : null;
+        }
+        if (categoryIds != null) {
+          app.categories = await this.getCategories(manager, categoryIds);
+          if (app.categories.length) app.category = null;
+        }
+        if (icon) {
+          oldFiles.push(app.icon);
+          app.icon = await this.saveIcon(icon, newFiles);
+        }
+        if (secondaryIcon || removeSecondaryIcon) {
+          oldFiles.push(app.secondaryIcon);
+          app.secondaryIcon = secondaryIcon
+            ? await this.saveIcon(secondaryIcon, newFiles, true)
+            : null;
+        }
 
-    if (icon) {
-      const iconPath = await this.saveIcon(icon);
-      await this.removeIconFile(app.icon);
-      app.icon = iconPath;
-    }
+        return manager.save(app);
+      })
+      .catch(async (error: unknown) => {
+        await Promise.all(newFiles.map((file) => this.removeIconFile(file)));
+        throw error;
+      });
 
-    Object.assign(app, dto);
-
-    return this.appsRepository.save(app);
+    await Promise.all(oldFiles.map((file) => this.removeIconFile(file)));
+    return updatedApp;
   }
 
   async remove(id: string): Promise<void> {
-    const app = await this.appsRepository.findOne({
-      where: { id },
-    });
+    const files = await this.appsRepository.manager.transaction(
+      async (manager) => {
+        const app = await this.findForUpdate(manager, id);
+        const { icon, secondaryIcon } = app;
+        await manager.remove(app);
+        return [icon, secondaryIcon];
+      },
+    );
+    await Promise.all(files.map((file) => this.removeIconFile(file)));
+  }
 
+  private async getCategories(manager: EntityManager, categoryIds: string[]) {
+    if (!categoryIds.length) return [];
+
+    const categories = await manager
+      .createQueryBuilder(AppCategory, 'category')
+      .where('category.id IN (:...categoryIds)', { categoryIds })
+      .orderBy('category.id')
+      .setLock('pessimistic_read')
+      .getMany();
+
+    if (categories.length !== categoryIds.length) {
+      throw new BadRequestException('Одна или несколько категорий не найдены');
+    }
+    return categories;
+  }
+
+  private async findForUpdate(manager: EntityManager, id: string) {
+    // Take the table lock before the row lock, in the same order as reorder().
+    await manager.query('LOCK TABLE apps IN ROW EXCLUSIVE MODE');
+    const app = await manager.findOne(App, {
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    });
     if (!app) {
       throw new NotFoundException('Приложение не найдено');
     }
-
-    await this.removeIconFile(app.icon);
-    await this.appsRepository.remove(app);
+    return app;
   }
 
-  private async saveIcon(file: Express.Multer.File): Promise<string> {
-    const extension = this.getIconExtension(file);
+  private async saveIcon(
+    file: Express.Multer.File,
+    newFiles: string[],
+    useDetectedType = false,
+  ): Promise<string> {
+    const extension = this.getIconExtension(file, useDetectedType);
     const fileName = `${randomUUID()}${extension}`;
     const uploadDir = join(process.cwd(), 'uploads', 'apps', 'icons');
 
@@ -124,15 +259,20 @@ export class AppsService {
       recursive: true,
     });
 
-    const filePath = join(uploadDir, fileName);
+    const iconPath = `/uploads/apps/icons/${fileName}`;
+    newFiles.push(iconPath);
+    await writeFile(join(uploadDir, fileName), file.buffer);
 
-    await writeFile(filePath, file.buffer);
-
-    return `/uploads/apps/icons/${fileName}`;
+    return iconPath;
   }
 
-  private getIconExtension(file: Express.Multer.File) {
-    const extension = extname(file.originalname).toLowerCase();
+  private getIconExtension(
+    file: Express.Multer.File,
+    useDetectedType: boolean,
+  ) {
+    const extension = useDetectedType
+      ? ''
+      : extname(file.originalname).toLowerCase();
 
     if (extension) {
       return extension;
@@ -153,7 +293,7 @@ export class AppsService {
     return '.jpg';
   }
 
-  private async removeIconFile(iconPath: string) {
+  private async removeIconFile(iconPath: string | null) {
     if (!iconPath?.startsWith('/uploads/')) {
       return;
     }

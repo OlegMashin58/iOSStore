@@ -5,6 +5,10 @@
   flex-direction: column;
   gap: 16px;
 
+  & .search {
+    width: 100%;
+  }
+
   &:has(.resetSelection) {
     padding-bottom: 56px;
   }
@@ -135,15 +139,18 @@
       border-color: var(--accent);
       background: var(--accent-light);
     }
+  }
 
-    .dragHandle {
-      flex: 0 0 44px;
-      height: 44px;
-    }
+  .mobileActions {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 4px;
+    padding-inline-end: 4px;
 
-    .visibilitySwitch {
-      flex: none;
-      margin-inline-end: 8px;
+    .actionButton {
+      min-width: 36px;
+      min-height: 44px;
     }
   }
 
@@ -154,7 +161,7 @@
     gap: 8px;
     min-width: 0;
     min-height: 44px;
-    padding: 4px 8px 4px 0;
+    padding: 4px 8px;
     border: 0;
     border-radius: 8px;
     background: transparent;
@@ -163,10 +170,6 @@
     text-align: start;
     overflow-wrap: anywhere;
     cursor: inherit;
-
-    img {
-      flex-shrink: 0;
-    }
   }
 }
 

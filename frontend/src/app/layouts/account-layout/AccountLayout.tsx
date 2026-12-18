@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { SettingOutlined } from '@ant-design/icons'
 import { AppsIcon, ProfileIcon } from '@assets/icons'
 import { useAuth } from '@app/providers'
 import { Footer, Header } from '@widgets/index'
@@ -18,10 +19,19 @@ export const AccountLayout = () => {
             <span>Личные данные</span>
           </NavLink>
           {isAdmin && (
-            <NavLink to="/account/apps" className={styles.menuItem}>
-              <AppsIcon stroke="#a97858" />
-              <span>Приложения</span>
-            </NavLink>
+            <>
+              <NavLink to="/account/apps" className={styles.menuItem}>
+                <AppsIcon stroke="#a97858" />
+                <span>Приложения</span>
+              </NavLink>
+              <NavLink to="/account/settings" className={styles.menuItem}>
+                <SettingOutlined
+                  className={styles.settingsIcon}
+                  aria-hidden="true"
+                />
+                <span>Настройки</span>
+              </NavLink>
+            </>
           )}
         </nav>
 

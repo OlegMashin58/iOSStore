@@ -1,11 +1,15 @@
 import { PlusIcon } from '@assets/icons'
 import {
-  APP_CATEGORIES,
   APP_ICON_ACCEPT,
+  SECONDARY_ICON_ACCEPT,
 } from '@features/apps/consts/apps.consts'
+import { useAppCategories } from '@entities/apps/hooks/use-app-categories'
 import type { ICreateApp } from '@features/apps/types/apps.types'
 import { Button } from '@shared/ui'
 import { Form, Input, Select, Upload, type FormInstance } from 'antd'
+import { lazy, Suspense } from 'react'
+
+const AppDescriptionEditor = lazy(() => import('./AppDescriptionEditor'))
 
 interface ICreateAppFormProps {
   form: FormInstance<ICreateApp>
@@ -13,6 +17,7 @@ interface ICreateAppFormProps {
   loading?: boolean
   submitLabel?: string
   iconRequired?: boolean
+  open: boolean
 }
 
 export const CreateAppForm = ({
@@ -21,7 +26,10 @@ export const CreateAppForm = ({
   loading = false,
   submitLabel = 'Создать',
   iconRequired = true,
+  open,
 }: ICreateAppFormProps) => {
+  const { data: categories = [], isLoading, isError } = useAppCategories(open)
+
   return (
     <Form
       form={form}
@@ -32,7 +40,7 @@ export const CreateAppForm = ({
     >
       <Form.Item
         name="icon"
-        label="Изображение"
+        label="Оригинальная иконка"
         valuePropName="fileList"
         getValueFromEvent={(event) => event.fileList}
         rules={
@@ -54,19 +62,70 @@ export const CreateAppForm = ({
       </Form.Item>
 
       <Form.Item
+        name="secondaryIcon"
+        label="Дополнительное фото"
+        extra="JPG, PNG или WebP до 2 МБ"
+        valuePropName="fileList"
+        getValueFromEvent={(event) => event.fileList}
+      >
+        <Upload
+          beforeUpload={() => false}
+          maxCount={1}
+          accept={SECONDARY_ICON_ACCEPT}
+          listType="picture"
+        >
+          <Button view="primary" icon={<PlusIcon />}>
+            Выбрать фото
+          </Button>
+        </Upload>
+      </Form.Item>
+
+      <Form.Item
         name="name"
-        label="Название"
-        rules={[{ required: true, message: 'Введите название' }]}
+        label="Оригинальное название"
+        rules={[
+          { required: true, whitespace: true, message: 'Введите название' },
+        ]}
       >
         <Input placeholder="Название" autoComplete="off" />
       </Form.Item>
 
-      <Form.Item
-        name="category"
-        label="Категория"
-        rules={[{ required: true, message: 'Выберите категорию' }]}
-      >
-        <Select placeholder="Категория" options={APP_CATEGORIES} />
+      <Form.Item name="alternateName" label="Второе название">
+        <Input
+          placeholder="Отображается в скобках"
+          autoComplete="off"
+          maxLength={160}
+        />
+      </Form.Item>
+
+      <Suspense fallback={null}>
+        <Form.Item
+          name="descriptionMarkdown"
+          label="Дополнительная информация"
+          extra="Текст появится на странице загрузки приложения."
+          rules={[{ max: 10000, message: 'Введите не больше 10 000 символов' }]}
+        >
+          <AppDescriptionEditor />
+        </Form.Item>
+      </Suspense>
+
+      <Form.Item name="categoryIds" label="Категории">
+        <Select
+          mode="multiple"
+          allowClear
+          loading={isLoading}
+          placeholder="Выберите категории"
+          options={categories.map(({ id, name }) => ({
+            value: id,
+            label: name,
+          }))}
+          showSearch={{ optionFilterProp: 'label' }}
+          notFoundContent={
+            isError
+              ? 'Не удалось загрузить категории'
+              : 'Категории добавляются в настройках'
+          }
+        />
       </Form.Item>
 
       <Form.Item
@@ -119,11 +178,7 @@ export const CreateAppForm = ({
           },
         ]}
       >
-        <Input
-          placeholder="Например, 16.0"
-          autoComplete="off"
-          maxLength={32}
-        />
+        <Input placeholder="Например, 16.0" autoComplete="off" maxLength={32} />
       </Form.Item>
 
       <Button view="primary" htmlType="submit" loading={loading}>

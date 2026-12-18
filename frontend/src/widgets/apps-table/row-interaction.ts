@@ -18,12 +18,14 @@ export const appRowSensors = [
   PointerSensor.configure({
     activatorElements: (source) => [source.element],
     preventActivation: (event, source) =>
-      isAppRowControl(event.target) &&
-      !(event.target instanceof Node && source.handle?.contains(event.target)),
-    activationConstraints: (event) =>
-      event.pointerType === 'touch'
-        ? [new PointerActivationConstraints.Delay({ value: 250, tolerance: 5 })]
-        : [new PointerActivationConstraints.Distance({ value: 5 })],
+      event.pointerType === 'touch' ||
+      (isAppRowControl(event.target) &&
+        !(
+          event.target instanceof Node && source.handle?.contains(event.target)
+        )),
+    activationConstraints: [
+      new PointerActivationConstraints.Distance({ value: 5 }),
+    ],
   }),
   KeyboardSensor,
 ]

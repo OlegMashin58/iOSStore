@@ -69,14 +69,18 @@ export class DownloadsService {
    * Получение информации для страницы скачивания.
    */
   async getLink(token: string) {
-    const link = await this.findLink(token);
+    const link = await this.findLink(token, true);
 
     const apps = await Promise.all(
       link.apps.map(async (app) => ({
         id: app.id,
         name: app.name,
+        alternateName: app.alternateName,
+        descriptionMarkdown: app.descriptionMarkdown,
         category: app.category,
+        categories: app.categories,
         icon: app.icon,
+        secondaryIcon: app.secondaryIcon,
         version: app.appVersion?.trim() || app.bundleVersion,
         minimumIosVersion: app.minimumIosVersion || null,
         sizeBytes: app.s3Key
@@ -128,15 +132,19 @@ export class DownloadsService {
     });
   }
 
-  private async findLink(token: string) {
-    const link = await this.downloadLinkRepository.findOne({
-      where: {
-        token,
-      },
-      relations: {
-        apps: true,
-      },
-    });
+  private async findLink(token: string, includeDetails = false) {
+    const query = this.downloadLinkRepository
+      .createQueryBuilder('link')
+      .leftJoinAndSelect('link.apps', 'app')
+      .where('link.token = :token', { token });
+
+    if (includeDetails) {
+      query
+        .leftJoinAndSelect('app.categories', 'category')
+        .addSelect('app.descriptionMarkdown');
+    }
+
+    const link = await query.getOne();
 
     this.validateLink(link);
 

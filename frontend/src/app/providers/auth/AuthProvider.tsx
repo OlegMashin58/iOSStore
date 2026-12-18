@@ -28,7 +28,7 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
         user,
         isAuth: Boolean(user),
         isLoading: hasToken && isPending,
-        isAdmin: Boolean(user),
+        isAdmin: Boolean(user?.isAdmin),
       }}
     >
       {children}
