@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Button, Spin, message } from 'antd'
+import { Button, QRCode, Spin, message } from 'antd'
 import {
   CheckOutlined,
   ClockCircleOutlined,
@@ -166,6 +166,21 @@ const AccessCard = ({ token }: { token: string }) => {
           больше трёх попыток.
         </span>
       </aside>
+      <section className={styles.qr} aria-labelledby="account-qr-title">
+        <h2 id="account-qr-title">Открыть на другом телефоне</h2>
+        <p>Наведите камеру телефона на QR-код.</p>
+        <QRCode
+          value={`${window.location.origin}/access#${token}`}
+          type="svg"
+          size={220}
+          marginSize={4}
+          bordered={false}
+          bgColor="#fff"
+          color="#000"
+          role="img"
+          aria-label="QR-код временной ссылки на данные для входа"
+        />
+      </section>
     </>
   )
 }
