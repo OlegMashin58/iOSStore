@@ -17,6 +17,12 @@ export interface ISeoPage {
 
 export const SEO_PAGES: ISeoPage[] = [
   {
+    path: '/access',
+    title: 'Данные аккаунта | iOS Store',
+    description: 'Временная ссылка для входа в App Store.',
+    robots: 'noindex, nofollow, noarchive',
+  },
+  {
     path: '/',
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
