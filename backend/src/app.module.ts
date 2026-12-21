@@ -28,7 +28,7 @@ import { DownloadsModule } from './downloads/downloads.module.js';
 
         autoLoadEntities: true,
 
-        synchronize: true,
+        synchronize: configService.get('NODE_ENV') !== 'production',
       }),
     }),
     UsersModule,
