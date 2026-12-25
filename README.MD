@@ -14,6 +14,20 @@
 
 В production перед первой выкладкой примените `backend/migrations/001_shared_accounts.sql` к базе приложения. Локально таблицу создаёт TypeORM.
 
+## Названия ссылок в мессенджерах
+
+Сборка фронтенда создаёт `catalog.html`, `guide.html`, `access.html` и `download.html` со своими названиями из `frontend/src/shared/seo/seo.pages.ts`. Чтобы Caddy на VPS отдавал их, блок сайта в Caddyfile должен выглядеть так:
+
+```caddyfile
+handle {
+    root * /srv
+    @download path /download/*
+    rewrite @download /download
+    try_files {path} {path}.html /index.html
+    file_server
+}
+```
+
 ## CDN для IPA
 
 CDN получает версию IPA из приватного Timeweb S3 через `origin-downloads.1osstore.ru`. Для этого в Caddyfile на VPS добавьте отдельный HTTPS-сайт с тем же адресом бэкенда, который уже используется для `/api` основного сайта.
