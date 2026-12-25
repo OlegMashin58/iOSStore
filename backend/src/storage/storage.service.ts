@@ -27,12 +27,32 @@ export class StorageService {
   }
 
   async getFileSize(key: string) {
-    const command = new HeadObjectCommand({ Bucket: this.bucket, Key: key });
-    const { ContentLength } = await this.client.send(command, {
-      abortSignal: AbortSignal.timeout(2500),
-    });
-
+    const { ContentLength } = await this.getFileMetadata(key);
     return ContentLength ?? null;
+  }
+
+  getFileMetadata(key: string, etag?: string, abortSignal?: AbortSignal) {
+    return this.client.send(
+      new HeadObjectCommand({ Bucket: this.bucket, Key: key, IfMatch: etag }),
+      { abortSignal: abortSignal ?? AbortSignal.timeout(2500) },
+    );
+  }
+
+  getFileStream(
+    key: string,
+    etag: string,
+    range: string | undefined,
+    abortSignal: AbortSignal,
+  ) {
+    return this.client.send(
+      new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        IfMatch: etag,
+        Range: range,
+      }),
+      { abortSignal },
+    );
   }
 
   async getDownloadUrl(key: string, expiresIn = 300) {

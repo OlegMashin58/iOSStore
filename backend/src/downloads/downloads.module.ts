@@ -7,6 +7,8 @@ import { StorageModule } from '../storage/storage.module.js';
 import { DownloadLink } from './entities/download-link.entity.js';
 import { DownloadsController } from './downloads.controller.js';
 import { DownloadsService } from './downloads.service.js';
+import { IpaCdnOriginController } from './ipa-cdn-origin.controller.js';
+import { IpaCdnService } from './ipa-cdn.service.js';
 
 @Module({
   imports: [
@@ -14,8 +16,8 @@ import { DownloadsService } from './downloads.service.js';
     StorageModule,
     AuthModule,
   ],
-  controllers: [DownloadsController],
-  providers: [DownloadsService],
+  controllers: [DownloadsController, IpaCdnOriginController],
+  providers: [DownloadsService, IpaCdnService],
   exports: [DownloadsService],
 })
 export class DownloadsModule {}

@@ -36,6 +36,7 @@ export class DownloadsController {
 
   @Get('downloads/:token/apps/:appId/manifest.plist')
   @Header('Content-Type', 'application/xml; charset=utf-8')
+  @Header('Cache-Control', 'no-store')
   async getAppManifest(
     @Param('token') token: string,
     @Param('appId') appId: string,
@@ -45,11 +46,13 @@ export class DownloadsController {
 
   @Get('downloads/:token/manifest.plist')
   @Header('Content-Type', 'application/xml; charset=utf-8')
+  @Header('Cache-Control', 'no-store')
   async getManifest(@Param('token') token: string) {
     return this.downloadsService.getManifest(token);
   }
 
   @Get('downloads/:token/apps/:appId/file')
+  @Header('Cache-Control', 'no-store')
   @Redirect()
   async downloadApp(
     @Param('token') token: string,
@@ -64,6 +67,7 @@ export class DownloadsController {
   }
 
   @Get('downloads/:token/file')
+  @Header('Cache-Control', 'no-store')
   @Redirect()
   async download(@Param('token') token: string) {
     const url = await this.downloadsService.getFileUrl(token);

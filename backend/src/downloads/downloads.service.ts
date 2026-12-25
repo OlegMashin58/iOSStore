@@ -10,6 +10,7 @@ import { In, Repository } from 'typeorm';
 import { StorageService } from '../storage/storage.service.js';
 import { App } from '../apps/entities/app.entity.js';
 import { DownloadLink } from './entities/download-link.entity.js';
+import { IpaCdnService } from './ipa-cdn.service.js';
 
 @Injectable()
 export class DownloadsService {
@@ -21,6 +22,7 @@ export class DownloadsService {
     private readonly appRepository: Repository<App>,
 
     private readonly storageService: StorageService,
+    private readonly ipaCdn: IpaCdnService,
   ) {}
 
   /**
@@ -93,7 +95,7 @@ export class DownloadsService {
   }
 
   /**
-   * Получение временного S3 URL.
+   * Получение временной ссылки на IPA.
    */
   async getFileUrl(token: string, appId?: string) {
     const link = await this.findLink(token);
@@ -103,7 +105,7 @@ export class DownloadsService {
       throw new NotFoundException('Файл приложения не найден');
     }
 
-    return this.storageService.getDownloadUrl(app.s3Key, 60 * 5);
+    return this.getIpaUrl(app, 60 * 5);
   }
 
   /**
@@ -115,14 +117,7 @@ export class DownloadsService {
 
     this.assertAppReady(app);
 
-    /**
-     * В manifest мы кладём временную signed URL.
-     * Сам IPA остаётся приватным в S3.
-     */
-    const ipaUrl = await this.storageService.getDownloadUrl(
-      app.s3Key!,
-      60 * 60,
-    );
+    const ipaUrl = await this.getIpaUrl(app, 60 * 60);
 
     return this.buildManifest({
       name: app.name,
@@ -130,6 +125,14 @@ export class DownloadsService {
       bundleVersion: app.bundleVersion!,
       ipaUrl,
     });
+  }
+
+  private async getIpaUrl(app: App, expiresIn: number) {
+    const key = app.s3Key!;
+    const cdnUrl = await this.ipaCdn
+      .getDownloadUrl(app.id, key, expiresIn)
+      .catch(() => null);
+    return cdnUrl ?? this.storageService.getDownloadUrl(key, expiresIn);
   }
 
   private async findLink(token: string, includeDetails = false) {

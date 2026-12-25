@@ -14,6 +14,33 @@
 
 В production перед первой выкладкой примените `backend/migrations/001_shared_accounts.sql` к базе приложения. Локально таблицу создаёт TypeORM.
 
+## CDN для IPA
+
+CDN получает версию IPA из приватного Timeweb S3 через `origin-downloads.1osstore.ru`. Для этого в Caddyfile на VPS добавьте отдельный HTTPS-сайт с тем же адресом бэкенда, который уже используется для `/api` основного сайта.
+
+```caddyfile
+origin-downloads.1osstore.ru {
+    import domain_tls
+    handle /cdn-health {
+        respond "iosstore-origin-ok" 200
+    }
+    handle /api/cdn-origin/ipa/* {
+        reverse_proxy backend:3000
+    }
+    handle {
+        respond 404
+    }
+}
+```
+
+После перезагрузки Caddy проверьте `/cdn-health` на поддомене источника и на `nagasaxesured.begetcdn.cloud`. Оба адреса должны вернуть `iosstore-origin-ok`.
+
+В Beget укажите этот хост как HTTPS-источник и включите оптимизацию больших файлов. Для доступа посетителей включите авторизацию CDNvideo по кодовому слову с проверкой срока ссылки и отключённой привязкой к IP. В запросах **к источнику** добавьте заголовок `X-IPA-Origin-Secret` с отдельным случайным секретом.
+
+В `/opt/iosstore/backend.env` задайте `IPA_CDN_URL=https://nagasaxesured.begetcdn.cloud`, `IPA_CDN_SECURE_TOKEN` с кодовым словом CDN, `IPA_CDN_ORIGIN_SECRET` со значением заголовка и `IPA_CDN_APP_ID` с ID одного приложения для проверки. После перезапуска бэкенда ссылка этого приложения в `manifest.plist` будет указывать на CDN. Остальные приложения получают подписанные ссылки Timeweb S3.
+
+На тестовом приложении проверьте `206` и `Content-Range` через CDN, отказ при прямом запросе к источнику без секретного заголовка, а также отказ по ссылке без подписи и по просроченной ссылке после прогрева кэша. После проверки удалите `IPA_CDN_APP_ID`, чтобы включить CDN для всех приложений. Если в панели недоступна авторизация по кодовому слову, оставьте переменные CDN пустыми. Для возврата к выдаче из S3 уберите `IPA_CDN_URL` и `IPA_CDN_SECURE_TOKEN` и перезапустите бэкенд.
+
 ## Автоматический деплой на Beget
 
 После пуша в `main` откройте [GitHub Actions](https://github.com/OlegMashin58/iOSStore/actions/workflows/beget.yml). Зелёный шаг `Deploy and check production` с сообщением `Deployed` и SHA подтверждает выкладку. Для повтора выберите **Run workflow → main**. Старый коммит пропускается, если в ветке уже есть новый.
